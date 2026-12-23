@@ -1,0 +1,17 @@
+name: Report a problem
+description: Something didn't work
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw. Don't attach uncleaned captures, because they hold login details.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your system
+      options: [Windows, Linux]
+    validations:
+      required: true

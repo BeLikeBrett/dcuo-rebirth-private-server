@@ -1,0 +1,12 @@
+[package]
+name = "dcuo-app"
+description = "What the DCUO Rebirth programs share: their look, and finding the installed game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+eframe = { version = "0.38", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
