@@ -60,7 +60,10 @@ fn blob(b: &[u8], at: usize) -> Option<(&[u8], usize)> {
     Some((b.get(at + 4..end)?, end))
 }
 
-fn components(body: &[u8]) -> Option<Vec<(i64, Vec<u8>)>> {
+/// Component number and its data.
+pub type Component = (i64, Vec<u8>);
+
+fn components(body: &[u8]) -> Option<Vec<Component>> {
     let (_, at) = compact(body, 0, true)?;
     let (_, at) = compact(body, at, true)?;
     let (_, at) = compact(body, at, true)?;
@@ -76,7 +79,7 @@ fn components(body: &[u8]) -> Option<Vec<(i64, Vec<u8>)>> {
 }
 
 /// The spawns inside a frame message. `None` for a spawn that could not be read.
-pub fn spawns(frame: &[u8]) -> Vec<Option<Vec<(i64, Vec<u8>)>>> {
+pub fn spawns(frame: &[u8]) -> Vec<Option<Vec<Component>>> {
     frame.windows(4).enumerate().skip(8).filter(|(_, w)| *w == RELEVANT).filter_map(|(at, _)| {
         // The same four bytes can turn up inside other data; a real spawn has a packed block after them.
         let (packed, _) = blob(frame, at + 4)?;

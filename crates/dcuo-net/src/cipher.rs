@@ -24,7 +24,7 @@ impl Cipher {
 
     /// Decrypts one message and removes its padding (zeros, then a count byte).
     pub fn open(&self, message: &[u8]) -> Option<Vec<u8>> {
-        if message.is_empty() || message.len() % 16 != 0 {
+        if message.is_empty() || !message.len().is_multiple_of(16) {
             return None;
         }
         let mut data = message.to_vec();
