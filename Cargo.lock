@@ -441,14 +441,14 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "dcuo-net"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "aes",
 ]
 
 [[package]]
 name = "dcuo-rebirth"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "dcuo-net",
  "eframe",
@@ -1189,7 +1189,7 @@ dependencies = [
 
 [[package]]
 name = "ingame"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "egui",
  "look",
@@ -1444,7 +1444,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "look"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "egui",
 ]
@@ -2201,7 +2201,7 @@ dependencies = [
 
 [[package]]
 name = "recorder"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "crossterm",
  "dcuo-net",
@@ -2514,7 +2514,7 @@ dependencies = [
 
 [[package]]
 name = "server"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "dcuo-net",
  "flate2",
@@ -3705,7 +3705,7 @@ dependencies = [
 
 [[package]]
 name = "world"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "dcuo-net",
  "flate2",
