@@ -278,18 +278,21 @@ fn goals(ui: &mut Ui) {
         }
         ui.add_space(7.0);
     };
-    group("Story, level 1 to 30", "missions recorded", &[
-        ("Superman", "Superman (", true),
-        ("Batman", "Batman (", false),
-        ("Wonder Woman", "Wonder Woman (", false),
-        ("Lex Luthor", "Lex Luthor (", false),
-        ("The Joker", "The Joker (", false),
-        ("Circe", "Circe (", false),
-        ("Every hero", "Story: every hero", false),
-        ("Every villain", "Story: every villain", false),
+    group("Hero story, level 1 to 30", "missions recorded", &[
+        ("All heroes", "Story: every hero", false),
+        ("Superman only", "Superman (", true),
+        ("Batman only", "Batman (", false),
+        ("Wonder Woman only", "Wonder Woman (", false),
+    ]);
+    group("Villain story, level 1 to 30", "", &[
+        ("All villains", "Story: every villain", false),
+        ("Lex Luthor only", "Lex Luthor (", false),
+        ("The Joker only", "The Joker (", false),
+        ("Circe only", "Circe (", false),
     ]);
     group("Powers", "abilities working", &[("Fire", "### Fire", true)]);
-    group("Later", "recorded", &[("Open world", "## Open world", false), ("Endgame", "## Endgame", false)]);
+    ui.label(egui::RichText::new("Your mentor's own missions come at 5, 15 and 30.").size(12.0).color(theme::MUTED));
+    ui.add_space(4.0);
     if ui.button("Full Checklist").clicked() {
         open(CHECKLIST.as_ref());
     }

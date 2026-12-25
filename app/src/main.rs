@@ -25,6 +25,7 @@ use look as theme;
 use look::*;
 use pad::Controller;
 use record::Recorder;
+use server::Change;
 use settings::{Server, Settings};
 use std::path::PathBuf;
 use std::process::Child;
@@ -32,7 +33,9 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::{Duration, Instant};
 use update::{Outcome, Updater};
 
+/// The size the screens are drawn for, and the smallest one they can still be read at.
 const SIZE: [f32; 2] = [1000.0, 660.0];
+const SMALLEST: [f32; 2] = [640.0, 424.0];
 const CHECK_EVERY: Duration = Duration::from_secs(15);
 const PROJECT_PAGE: &str = "https://github.com/BeLikeBrett/dcuo-rebirth-private-server";
 
@@ -70,6 +73,11 @@ struct Launcher {
     /// Play was pressed before the server on this computer was up.
     play_when_ready: bool,
     characters: Vec<server::Character>,
+    /// The character that is shown, the level its slider is at, and what waits for a second click.
+    shown: Option<i64>,
+    level: u32,
+    sure: Option<Change>,
+    changing: bool,
     recorder: Recorder,
     adding: Option<(String, String)>,
     message: Option<String>,
@@ -101,6 +109,10 @@ impl Launcher {
             local: None,
             play_when_ready: false,
             characters: Vec::new(),
+            shown: None,
+            level: 1,
+            sure: None,
+            changing: false,
             recorder: Recorder::new(ctx),
             adding: None,
             message: None,
@@ -178,8 +190,17 @@ impl Launcher {
                 Event::Checked(folder, result) if self.settings.game.as_ref() == Some(&folder) => self.build = Some(result),
                 Event::Checked(..) | Event::Picked(None) => {}
                 Event::Art(image) => self.art = Some(ctx.load_texture("art", image, Default::default())),
-                Event::Characters(Ok(list)) => self.characters = list,
-                Event::Characters(Err(e)) => self.message = Some(format!("Couldn't read your characters: {e}")),
+                Event::Characters(Ok(list)) => {
+                    let new = list.iter().find(|c| self.changing && self.characters.iter().all(|old| old.slot != c.slot)).map(|c| c.slot);
+                    let kept = self.shown.filter(|slot| list.iter().any(|c| c.slot == *slot));
+                    (self.characters, self.changing) = (list, false);
+                    let show = new.or(kept).or(self.characters.first().map(|c| c.slot));
+                    self.show_character(show);
+                }
+                Event::Characters(Err(e)) => {
+                    self.changing = false;
+                    self.message = Some(format!("That didn't work with your characters: {e}"));
+                }
                 Event::Picked(Some(folder)) => match locate::from_picked(&folder) {
                     Some(found) => {
                         self.settings.game = Some(found);
@@ -326,17 +347,27 @@ impl Launcher {
         }
     }
 
+    /// The system can do this too (Win+F and the like), so what counts is what the window says.
     fn full_screen(&mut self, ctx: &egui::Context, on: bool) {
-        self.settings.full_screen = on;
         ctx.send_viewport_cmd(ViewportCommand::Fullscreen(on));
-        self.save();
+    }
+
+    /// Notes how the window is, for the next time it opens.
+    fn remember_window(&mut self, ctx: &egui::Context) {
+        let (full, maximized, minimized) = ctx.input(|i| (i.viewport().fullscreen, i.viewport().maximized, i.viewport().minimized));
+        self.settings.full_screen = full.unwrap_or(false);
+        self.settings.maximized = maximized.unwrap_or(false);
+        let size = ctx.content_rect().size() * ctx.zoom_factor();
+        if !self.settings.full_screen && !self.settings.maximized && minimized != Some(true) && size.x >= SMALLEST[0] && size.y >= SMALLEST[1] {
+            self.settings.size = size.into();
+        }
     }
 
     fn header(&mut self, ui: &mut Ui, all: Rect) {
         let area = Rect::from_min_size(all.min, vec2(all.width(), 92.0));
         let drag = ui.interact(area, ui.scope_id().with("header"), Sense::CLICK | Sense::DRAG);
         if drag.double_clicked() {
-            self.full_screen(ui.ctx(), !self.settings.full_screen);
+            ui.ctx().send_viewport_cmd(ViewportCommand::Maximized(!self.settings.maximized));
         } else if drag.drag_started() && !self.settings.full_screen {
             ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
         }
@@ -395,7 +426,7 @@ impl Launcher {
     }
 
     fn play(&mut self, ui: &mut Ui, all: Rect) {
-        let inside = theme::window(ui.painter(), Rect::from_center_size(pos2(all.center().x, 366.0), vec2(410.0, 440.0)), "Server Selection");
+        let inside = theme::window(ui.painter(), Rect::from_center_size(pos2(all.center().x, 366.0 + (all.height() - SIZE[1]) * 0.4), vec2(410.0, 440.0)), "Server Selection");
         let (server, status) = self.selected();
         let (line, color) = match (&self.local, status) {
             (Some(s), _) if server.is_here() && !s.ready() => ("Starting up...".to_owned(), AMBER),
@@ -491,12 +522,12 @@ impl Launcher {
     fn server(&mut self, ui: &mut Ui, all: Rect) {
         let inside = theme::window(ui.painter(), wide(all), "Your Server");
         let (left, right) = split(inside);
-        let room = theme::column(ui.painter(), Rect::from_min_size(left.min, vec2(left.width(), 206.0)), "Characters");
+        let room = theme::column(ui.painter(), Rect::from_min_max(left.min, left.max - vec2(0.0, 96.0)), "Characters");
         within(ui, room, |ui| self.characters(ui));
-        let room = theme::column(ui.painter(), Rect::from_min_max(left.min + vec2(0.0, 216.0), left.max), "Log");
+        let room = theme::column(ui.painter(), Rect::from_min_max(pos2(left.left(), left.bottom() - 86.0), left.max), "Log");
         within(ui, room, |ui| {
             let log = self.local.as_ref().map(server::Running::log).unwrap_or_default();
-            ScrollArea::both().id_salt("log").stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
+            ScrollArea::both().id_salt("log").min_scrolled_height(20.0).stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
                 ui.add(egui::Label::new(RichText::new(log).monospace().color(SOFT)).extend());
             });
         });
@@ -538,43 +569,94 @@ impl Launcher {
         });
     }
 
+    fn show_character(&mut self, slot: Option<i64>) {
+        (self.shown, self.sure) = (slot, None);
+        self.level = self.character().map_or(1, |c| c.level);
+    }
+
+    fn character(&self) -> Option<&server::Character> {
+        self.characters.iter().find(|c| Some(c.slot) == self.shown)
+    }
+
     fn characters(&mut self, ui: &mut Ui) {
-        let mut moved = None;
-        if self.characters.is_empty() {
+        let Some(c) = self.character().cloned() else {
             ui.label("No characters yet. Hit Play and make one.");
-        } else {
-            ui.label("Pick a zone and that character logs in there next time.");
-            ScrollArea::vertical().id_salt("characters").max_height(74.0).auto_shrink([false, true]).show(ui, |ui| {
+            return;
+        };
+        let all = ui.max_rect();
+        let names = Rect::from_min_size(all.min, vec2(168.0, all.height()));
+        within(ui, names, |ui| {
+            ScrollArea::vertical().id_salt("characters").auto_shrink([false, false]).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 5.0;
+                let mut show = None;
                 for c in &self.characters {
-                    ui.horizontal(|ui| {
-                        let (rect, _) = ui.allocate_exact_size(vec2(210.0, 32.0), Sense::hover());
-                        let paint = ui.painter().with_clip_rect(rect);
-                        paint.text(rect.left_center() - vec2(0.0, 7.0), Align2::LEFT_CENTER, &c.name, theme::square(15.0), TEXT);
-                        paint.text(rect.left_center() + vec2(0.0, 9.0), Align2::LEFT_CENTER, format!("Level {} {}", c.level, c.power), FontId::proportional(12.0), MUTED);
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            // Someone who hasn't left the ship yet has no saved place.
-                            let now = if c.place.is_empty() { server::PLACES[0].1 } else { &c.place };
-                            // While they are in the game, the game says where they are.
-                            ui.add_enabled_ui(self.running.is_none(), |ui| {
-                                egui::ComboBox::from_id_salt(c.slot).width(200.0).selected_text(now).show_ui(ui, |ui| {
-                                    for (id, title) in server::PLACES {
-                                        if ui.selectable_label(false, title).clicked() {
-                                            moved = Some((c.slot, id));
-                                            ui.close();
-                                        }
-                                    }
-                                });
-                            });
-                        });
-                    });
+                    if theme::choice(ui, &c.name, &format!("Level {} {}", c.level, c.power), Some(c.slot) == self.shown) {
+                        show = Some(c.slot);
+                    }
+                }
+                if show.is_some() {
+                    self.show_character(show);
                 }
             });
+        });
+        let sheet = Rect::from_min_max(pos2(names.right() + 14.0, all.top()), all.max);
+        within(ui, sheet, |ui| self.sheet(ui, &c));
+    }
+
+    /// What there is to know about a character, and what can be done with it outside the game.
+    fn sheet(&mut self, ui: &mut Ui, c: &server::Character) {
+        let fact = |ui: &mut Ui, name: &str, text: &str| {
+            let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
+            let paint = ui.painter().with_clip_rect(rect);
+            paint.text(rect.left_center(), Align2::LEFT_CENTER, name, FontId::proportional(12.5), MUTED);
+            paint.text(rect.left_center() + vec2(74.0, 0.0), Align2::LEFT_CENTER, text, FontId::proportional(13.0), TEXT);
+        };
+        ui.spacing_mut().item_spacing.y = 2.0;
+        ui.label(RichText::new(&c.name).font(theme::square(18.0)).color(TEXT));
+        ui.label(RichText::new(format!("Level {} {}", c.level, c.power)).color(SOFT));
+        ui.add_space(3.0);
+        fact(ui, "Mentor", &c.mentor);
+        fact(ui, "Weapon", &c.weapon);
+        fact(ui, "Movement", &c.movement);
+        fact(ui, "Health", &format!("{}, power {}", c.health, c.power_pool));
+        fact(ui, "Cash", &format!("${}", c.cash));
+        fact(ui, "Logged off", &c.place);
+        let mission = if c.mission.is_empty() { "None yet".to_owned() } else { format!("{}: {}", c.mission, c.step) };
+        fact(ui, "Mission", &mission);
+        ui.add_space(6.0);
+        let (free, mut change) = (self.running.is_none() && !self.changing, None);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            ui.spacing_mut().slider_width = (ui.available_width() - 160.0).max(60.0);
+            ui.add_enabled(free, egui::Slider::new(&mut self.level, 1..=30));
+            if theme::small_button(ui, "Set Level", 92.0, free && self.level != c.level, theme::PICKED) {
+                change = Some(Change::Level(self.level));
+            }
+        });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            let width = (ui.available_width() - 16.0) / 3.0;
+            if theme::small_button(ui, "Copy", width, free, theme::PICKED) {
+                change = Some(Change::Copy);
+            }
+            // These two can't be taken back, so they ask first.
+            for (name, what) in [("Start Over", Change::StartOver), ("Delete", Change::Delete)] {
+                let asked = self.sure == Some(what);
+                if theme::small_button(ui, if asked { "Sure?" } else { name }, width, free, if asked { DANGER } else { theme::PICKED }) {
+                    (self.sure, change) = if asked { (None, Some(what)) } else { (Some(what), change) };
+                }
+            }
+        });
+        if self.running.is_some() {
+            ui.label(RichText::new("Playing right now. Hit F9 in game for the dev menu.").size(12.0).color(MUTED));
+        } else if self.sure == Some(Change::StartOver) {
+            ui.label(RichText::new("Back to level 1 on Brainiac's ship. Name, look and powers stay.").size(12.0).color(AMBER));
         }
-        ui.add_space(2.0);
-        ui.label(RichText::new("Already in game? Hit F9, or click both sticks (L3 + R3), for the dev menu: warp anywhere, set your level, god mode.").size(12.5).color(TEXT));
-        if let Some((slot, place)) = moved {
-            self.message = server::place(slot, place).err().map(|e| format!("Couldn't move that character. {e}"));
-            self.list_characters(ui.ctx());
+        if let Some(what) = change {
+            let slot = c.slot;
+            (self.changing, self.message) = (true, None);
+            self.background(ui.ctx(), move || Some(Event::Characters(server::change(slot, what).map_err(|e| e.to_string()))));
         }
     }
 
@@ -613,11 +695,15 @@ impl Launcher {
         let paint = ui.painter();
         paint.rect_filled(all, 0, VOID);
         if let Some(art) = &self.art {
-            let size = art.resolution_vec2() * (all.width() / art.resolution_vec2().x);
-            let at = Rect::from_min_size(all.min + vec2(0.0, 40.0), size);
+            // In a narrow, tall window it grows past the sides, or the lower half would be empty.
+            let (picture, room) = (art.resolution_vec2(), all.size() - vec2(0.0, 40.0));
+            let across = room.x / picture.x;
+            let size = picture * (room.y / picture.y).clamp(across, across * 1.35); // more, and the heroes are out of sight
+            let top = pos2(all.center().x, all.top() + 40.0);
+            let at = Rect::from_min_size(top - vec2(size.x / 2.0, 0.0), size);
             paint.image(art.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-            theme::fade_down(paint, Rect::from_min_max(pos2(all.left(), at.bottom() - 170.0), at.max), Color32::TRANSPARENT, VOID);
-            theme::fade_down(paint, Rect::from_min_size(at.min, vec2(all.width(), 110.0)), VOID, Color32::TRANSPARENT);
+            theme::fade_down(paint, Rect::from_min_max(pos2(all.left(), all.bottom().min(at.bottom()) - 170.0), pos2(all.right(), all.bottom().min(at.bottom()))), Color32::TRANSPARENT, VOID);
+            theme::fade_down(paint, Rect::from_min_size(all.min + vec2(0.0, 40.0), vec2(all.width(), 110.0)), VOID, Color32::TRANSPARENT);
         }
         if self.screen != Screen::Play {
             paint.rect_filled(all, 0, Color32::from_rgba_unmultiplied(4, 14, 30, 120));
@@ -637,6 +723,29 @@ fn fit(ctx: &egui::Context) {
     let zoom = (real.x / SIZE[0]).min(real.y / SIZE[1]).clamp(0.5, 6.0);
     if (zoom - ctx.zoom_factor()).abs() > 0.004 {
         ctx.set_zoom_factor(zoom);
+    }
+}
+
+/// The window has no frame of its own to pull at, so its outermost points are one.
+fn edges(ui: &Ui, all: Rect) {
+    use egui::ResizeDirection as To;
+    let Some(at) = ui.input(|i| i.pointer.latest_pos()) else { return };
+    let near = |a: f32, b: f32| (a - b).abs() < 5.0;
+    let (left, right, top, bottom) = (near(at.x, all.left()), near(at.x, all.right()), near(at.y, all.top()), near(at.y, all.bottom()));
+    let (to, cursor) = match (left, right, top, bottom) {
+        (true, _, true, _) => (To::NorthWest, egui::CursorIcon::ResizeNorthWest),
+        (_, true, true, _) => (To::NorthEast, egui::CursorIcon::ResizeNorthEast),
+        (true, _, _, true) => (To::SouthWest, egui::CursorIcon::ResizeSouthWest),
+        (_, true, _, true) => (To::SouthEast, egui::CursorIcon::ResizeSouthEast),
+        (true, ..) => (To::West, egui::CursorIcon::ResizeWest),
+        (_, true, ..) => (To::East, egui::CursorIcon::ResizeEast),
+        (_, _, true, _) => (To::North, egui::CursorIcon::ResizeNorth),
+        (.., true) => (To::South, egui::CursorIcon::ResizeSouth),
+        _ => return,
+    };
+    ui.ctx().set_cursor_icon(cursor);
+    if ui.input(|i| i.pointer.primary_pressed()) {
+        ui.ctx().send_viewport_cmd(ViewportCommand::BeginResize(to));
     }
 }
 
@@ -680,6 +789,7 @@ fn art(game: Option<PathBuf>) -> Option<ColorImage> {
 impl eframe::App for Launcher {
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         fit(ctx);
+        self.remember_window(ctx);
         if ctx.input(|i| i.key_pressed(egui::Key::F11)) {
             self.full_screen(ctx, !self.settings.full_screen);
         }
@@ -717,18 +827,24 @@ impl eframe::App for Launcher {
         if self.controller.in_use() {
             focus_ring(ui.ctx());
         }
-        ui.painter().rect_stroke(all, 0, Stroke::new(1.0, Color32::from_rgb(52, 92, 140)), egui::StrokeKind::Inside);
+        if !self.settings.full_screen && !self.settings.maximized {
+            ui.painter().rect_stroke(all, 0, Stroke::new(1.0, Color32::from_rgb(52, 92, 140)), egui::StrokeKind::Inside);
+            edges(ui, all);
+        }
     }
 
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         self.recorder.window_closing();
+        let _ = self.settings.save();
     }
 }
 
 fn window() -> eframe::Result {
+    let last = Settings::load();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_title("DCUO Rebirth").with_app_id("dcuo-rebirth")
-            .with_inner_size(SIZE).with_decorations(false).with_resizable(false).with_fullscreen(Settings::load().full_screen)
+            .with_inner_size(last.size).with_min_inner_size(SMALLEST).with_decorations(false)
+            .with_maximized(last.maximized).with_fullscreen(last.full_screen)
             .with_icon(eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png")).expect("the icon is a valid picture")),
         ..Default::default()
     };

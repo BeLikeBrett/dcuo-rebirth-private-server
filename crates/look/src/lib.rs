@@ -251,9 +251,16 @@ pub fn row(ui: &mut Ui, name: &str, note: &str, dot: Color32, selected: bool) ->
     let clip = paint.with_clip_rect(rect.shrink(4.0));
     shaded(&clip, rect.left_center() + vec2(14.0, -7.0), Align2::LEFT_CENTER, name, square(15.0), TEXT);
     clip.text(rect.left_center() + vec2(14.0, 10.0), Align2::LEFT_CENTER, note, FontId::proportional(12.0), SOFT);
-    paint.circle_filled(rect.right_center() - vec2(18.0, 0.0), 6.0, Color32::from_black_alpha(110));
-    paint.circle_filled(rect.right_center() - vec2(18.0, 0.0), 4.5, dot);
+    if dot != Color32::TRANSPARENT {
+        paint.circle_filled(rect.right_center() - vec2(18.0, 0.0), 6.0, Color32::from_black_alpha(110));
+        paint.circle_filled(rect.right_center() - vec2(18.0, 0.0), 4.5, dot);
+    }
     response
+}
+
+/// A list entry that is either chosen or not.
+pub fn choice(ui: &mut Ui, name: &str, note: &str, chosen: bool) -> bool {
+    row(ui, name, note, Color32::TRANSPARENT, chosen).clicked()
 }
 
 /// A heading with a quiet word at the other end of the line.
@@ -269,11 +276,11 @@ pub fn progress(ui: &mut Ui, name: &str, (done, all): (usize, usize), now: bool)
     let paint = ui.painter();
     let label = paint.text(rect.left_center(), Align2::LEFT_CENTER, name, FontId::proportional(13.5), if now { TEXT } else { SOFT });
     if now {
-        let tag = Rect::from_center_size(pos2(label.right() + 27.0, rect.center().y), vec2(36.0, 13.0));
+        let tag = Rect::from_center_size(pos2(label.right() + 24.0, rect.center().y), vec2(34.0, 13.0));
         paint.rect_filled(tag, 1, PICKED[1]);
         paint.text(tag.center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, "NOW", square(9.5), TEXT);
     }
-    let bar = Rect::from_min_max(pos2(rect.left() + 132.0, rect.center().y - 4.0), pos2(rect.right() - 52.0, rect.center().y + 4.0));
+    let bar = Rect::from_min_max(pos2(rect.left() + 142.0, rect.center().y - 4.0), pos2(rect.right() - 52.0, rect.center().y + 4.0));
     paint.rect(bar, 0, rgb(6, 20, 40), Stroke::new(1.0, Color32::from_rgba_unmultiplied(104, 160, 222, 120)), egui::StrokeKind::Outside);
     if done > 0 {
         let part = bar.width() * done as f32 / all.max(1) as f32;

@@ -26,6 +26,8 @@ So this is two things:
 
 After that it keeps itself up to date: when there's a new version, hit **Update** in the corner. Your characters and settings stay. If you modded the server, your copy is kept in `my-server`.
 
+<p align="center"><img src="docs/server.png" width="760" alt="The Server tab, with a character sheet, the server log and its status"></p>
+
 **In game, hit F9 (or click both sticks) for the dev menu:** warp anywhere, set your level, god mode. Controllers work everywhere, with the buttons of the one you're holding.
 
 Windows will warn you because the app isn't signed: **More info**, then **Run anyway**. If the server won't let you in, your DCUO patch may be one I haven't tested. [Tell me](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=problem.yml).

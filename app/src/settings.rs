@@ -22,6 +22,9 @@ pub struct Settings {
     /// Let other computers at home join the server on this one.
     pub lan: bool,
     pub full_screen: bool,
+    pub maximized: bool,
+    /// The window as it was last time.
+    pub size: [f32; 2],
     /// Ask GitHub for a newer version when the app opens.
     pub updates: bool,
 }
@@ -35,6 +38,8 @@ impl Default for Settings {
             player_key: new_key(),
             lan: false,
             full_screen: false,
+            maximized: false,
+            size: [1000.0, 660.0],
             updates: true,
         }
     }

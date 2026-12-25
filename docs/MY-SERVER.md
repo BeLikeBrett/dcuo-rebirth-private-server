@@ -13,6 +13,7 @@ Think of it as DCUO in another timeline: the 2017 Water-era game kept growing, b
 | **Powers** | Some are paid or need a membership | All unlocked in the creator. [Three work so far.](../README.md#powers) |
 | **Character slots** | Limited, more cost money | 999 |
 | **Dev menu** | No | F9, or click both sticks: warp anywhere, set your level, god mode |
+| **Your characters outside the game** | A list to pick from | A sheet for each one, and you can copy it, set its level or start it over before you log in |
 | **Loading into a zone** | 7.2 seconds | 3.6 seconds, measured on the same PC |
 
 ## Next

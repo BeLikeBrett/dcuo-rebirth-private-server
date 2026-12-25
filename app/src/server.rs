@@ -1,4 +1,4 @@
-//! The private server on this computer: starting, watching and stopping it, and moving test characters.
+//! The private server on this computer: starting, watching and stopping it, and its characters.
 //!
 //! The server is the readable Python program in the `server` folder beside this one. It ends by itself
 //! when this program does, because it watches the pipe it was started with.
@@ -12,17 +12,31 @@ use std::{env, fs};
 
 const KEPT_LINES: usize = 400;
 
-/// Areas the server knows, with the names `serve.py place` takes.
-pub const PLACES: [(&str, &str); 4] =
-    [("ship", "Brainiac's ship"), ("safehouse", "Little Bohemia police station"), ("lab", "Gorilla Grodd's Lab"), ("metropolis", "Metropolis")];
-
-#[derive(Clone, Deserialize, PartialEq, Debug)]
+/// A character and where it was left, as `serve.py characters` tells it.
+#[derive(Clone, Default, Deserialize, PartialEq, Debug)]
+#[serde(default)]
 pub struct Character {
     pub slot: i64,
     pub name: String,
     pub level: u32,
     pub power: String,
+    pub weapon: String,
+    pub movement: String,
+    pub mentor: String,
     pub place: String,
+    pub health: u64,
+    pub power_pool: u64,
+    pub cash: u64,
+    pub mission: String,
+    pub step: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Change {
+    Level(u32),
+    StartOver,
+    Copy,
+    Delete,
 }
 
 #[derive(Default)]
@@ -81,8 +95,16 @@ pub fn characters() -> io::Result<Vec<Character>> {
     Ok(serde_json::from_str(run(&["characters"])?.trim())?)
 }
 
-pub fn place(slot: i64, place: &str) -> io::Result<()> {
-    run(&["place", &slot.to_string(), place]).map(drop)
+/// Changes a character that isn't being played, and lists them all again.
+pub fn change(slot: i64, change: Change) -> io::Result<Vec<Character>> {
+    let (slot, level) = (slot.to_string(), if let Change::Level(to) = change { to.to_string() } else { String::new() });
+    let args: &[&str] = match change {
+        Change::Level(_) => &["characters", "level", &slot, &level],
+        Change::StartOver => &["characters", "restart", &slot],
+        Change::Copy => &["characters", "copy", &slot],
+        Change::Delete => &["characters", "delete", &slot],
+    };
+    Ok(serde_json::from_str(run(args)?.trim())?)
 }
 
 impl Running {
