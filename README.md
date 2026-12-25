@@ -86,19 +86,56 @@ It's early. You can make a hero, break out of Brainiac's ship, run around Metrop
 
 <a href="docs/CHECKLIST.md#wanted"><img align="right" src="docs/img/wanted.jpg" width="40%" alt="Most Wanted, nobody has recorded these yet: a new character with another mentor, quick ones, your power, the missions up to level 12, alerts and raids. Reward: we build it for everybody."></a>
 
-**You can help just by playing DCUO.**
+**You can help just by playing DCUO with a recorder on.**
 
 The server can only copy what somebody has seen the real game do. Every mission, boss and power has to be recorded once, and there's a lot of DCUO.
 
-1. Open the **Record** tab and hit **Record**.
-2. Play the official game like normal. Any level, any content.
-3. Come back and hit **Stop**, then send it if you want to.
+**What should I play?** Anything, at any level. Ten minutes already helps. If you want ideas, **[pick something off the wanted list](docs/CHECKLIST.md#wanted)**.
 
-**Your info stays yours.** Your login, chat, mail, friends, league and every player name are wiped before the file is saved. Nothing uploads by itself.
+**What's in the file?** What the game showed you: missions, NPCs, fights, loot and voice lines.
 
-Don't know what to play? **[Pick something off the wanted list.](docs/CHECKLIST.md#wanted)** Ten minutes already helps.
+**What isn't?** Your login, chat, mail, friends, league and every player name. They're wiped before the file is saved, and nothing uploads by itself.
 
 <br clear="right">
+
+### Two ways to record
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/record-launcher.jpg" alt="The Record tab of the launcher: hit Record, play like normal, stop and send it"></td>
+    <td width="50%"><img src="docs/img/record-terminal.png" alt="The recorder in a terminal, counting places, NPCs, powers, loot and voice lines while you play"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>In the launcher</b>
+      <ol>
+        <li>Open the <b>Record</b> tab and hit <b>Record</b>.</li>
+        <li>Open the official DCUO and play like normal.</li>
+        <li>Come back, hit <b>Stop</b>, then <b>Send</b>.</li>
+      </ol>
+    </td>
+    <td valign="top"><b>In a terminal, nothing to install</b>
+      <ol>
+        <li>Paste the line for your system.</li>
+        <li>Open the official DCUO and play like normal.</li>
+        <li>Press <b>Q</b> to stop, then <b>S</b> to send.</li>
+      </ol>
+    </td>
+  </tr>
+</table>
+
+These two lines start working with the next version. Until then, use the launcher.
+
+**Windows**, in PowerShell or Command Prompt:
+
+```
+powershell -c "irm https://raw.githubusercontent.com/BeLikeBrett/dcuo-rebirth-private-server/main/record.ps1 | iex"
+```
+
+**Linux**:
+
+```
+curl -fsSL https://raw.githubusercontent.com/BeLikeBrett/dcuo-rebirth-private-server/main/record.sh | sh
+```
 
 ## Take it and make your own
 
