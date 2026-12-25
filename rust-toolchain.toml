@@ -1,0 +1,5 @@
+# One compiler for everybody, so a build from GitHub is the build that was played.
+# Rust 1.101 changed how a Windows program built here keeps data per thread, and the in-game
+# layer built with it closed the game at start. Move this on only after a game was played with the new one.
+[toolchain]
+channel = "1.100.1"
