@@ -1,0 +1,10 @@
+# The same bytes on every computer: lists and pages are read by the programs here as they are (the launcher's
+# Progress page is docs/CHECKLIST.md), and the world's files are fingerprinted.
+* text=auto eol=lf
+*.gz binary
+*.bin binary
+*.dll binary
+*.ttf binary
+*.png binary
+*.jpg binary
+*.webp binary
