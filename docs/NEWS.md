@@ -1,11 +1,11 @@
-<!-- 2026-12-25 11:34 -->
+<!-- 2026-12-25 12:55 -->
 # News
 
 ## Dec 25: The server is Rust now
 The whole server was rewritten in Rust. The download is one small program with nothing else to install, and it starts faster. Everything plays the same as before.
 
 ## Dec 25: Build the world yourself
-A new tool, `dcuo-world`, turns recordings into the world the server runs. Change an ability in a list, add a zone you recorded, and build it. [How to add content](ADD-CONTENT.md).
+A new tool, dcuo-world, turns recordings into the world the server runs. Change an ability in a list, add a zone you recorded, and build it. The project page says how, under "How to add content".
 
 ## Dec 25: Superman's missions up to Grodd
 Gorillas By The Sea, Gorilla Warfare, He Wants a Devolution and The Hunt for Grodd now play from start to reward.
