@@ -61,9 +61,9 @@ fn mirror(from: &Path, to: &Path, except: Option<&Path>) -> io::Result<()> {
 
 /// Removes a link, and only the link: what it points to is the player's game.
 fn unlink(at: &Path) {
+    // This only takes a link or an empty folder. (junction::exists says no when the folder behind it is gone.)
     #[cfg(windows)]
-    if junction::exists(at).unwrap_or(false) {
-        let _ = junction::delete(at);
+    if fs::symlink_metadata(at).is_ok_and(|m| std::os::windows::fs::MetadataExt::file_attributes(&m) & 0x10 != 0) {
         let _ = fs::remove_dir(at);
         return;
     }
