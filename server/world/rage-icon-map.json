@@ -1,0 +1,150 @@
+{
+  "source": "Installed DUIICONS171.UPK GFx export symbols, UI_REMAP.BIN name-hash lookup and DXT5 textures; visually matched to public Rage guide icons",
+  "date": "2026-10-12",
+  "mapping": {
+    "Bloodlust": {
+      "label": "17",
+      "score": 0.8096,
+      "runner_up_score": 0.5016,
+      "asset": "DUIICONS171.UIICONS171#17"
+    },
+    "Relentless Anger": {
+      "label": "76",
+      "score": 0.8222,
+      "runner_up_score": 0.3164,
+      "asset": "DUIICONS171.UIICONS171#76"
+    },
+    "Berserk": {
+      "label": "103",
+      "score": 0.9452,
+      "runner_up_score": 0.4343,
+      "asset": "DUIICONS171.UIICONS171#103"
+    },
+    "Without Mercy": {
+      "label": "00",
+      "score": 0.698,
+      "runner_up_score": 0.4189,
+      "asset": "DUIICONS171.UIICONS171#00"
+    },
+    "Galling Eruption": {
+      "label": "15",
+      "score": 0.8347,
+      "runner_up_score": 0.5086,
+      "asset": "DUIICONS171.UIICONS171#15"
+    },
+    "Mangle": {
+      "label": "175",
+      "score": 0.8302,
+      "runner_up_score": 0.5136,
+      "asset": "DUIICONS171.UIICONS171#175"
+    },
+    "Violence": {
+      "label": "02",
+      "score": 0.8047,
+      "runner_up_score": 0.5566,
+      "asset": "DUIICONS171.UIICONS171#02"
+    },
+    "Ire": {
+      "label": "19",
+      "score": 0.7184,
+      "runner_up_score": 0.5031,
+      "asset": "DUIICONS171.UIICONS171#19"
+    },
+    "Ragebringer": {
+      "label": "22",
+      "score": 0.8706,
+      "runner_up_score": 0.35,
+      "asset": "DUIICONS171.UIICONS171#22"
+    },
+    "Infuriate": {
+      "label": "145",
+      "score": 0.7566,
+      "runner_up_score": 0.4072,
+      "asset": "DUIICONS171.UIICONS171#145"
+    },
+    "Eviscerating Chain": {
+      "label": "75",
+      "score": 0.8044,
+      "runner_up_score": 0.4155,
+      "asset": "DUIICONS171.UIICONS171#75"
+    },
+    "Dreadful Blast": {
+      "label": "111",
+      "score": 0.8426,
+      "runner_up_score": 0.3718,
+      "asset": "DUIICONS171.UIICONS171#111"
+    },
+    "Rage Blast": {
+      "label": "32",
+      "score": 0.8159,
+      "runner_up_score": 0.5571,
+      "asset": "DUIICONS171.UIICONS171#32"
+    },
+    "Redirected Rage": {
+      "label": "06",
+      "score": 0.8914,
+      "runner_up_score": 0.6991,
+      "asset": "DUIICONS171.UIICONS171#06"
+    },
+    "Vindictive": {
+      "label": "116",
+      "score": 0.8373,
+      "runner_up_score": 0.3469,
+      "asset": "DUIICONS171.UIICONS171#116"
+    },
+    "Plasma Retch": {
+      "label": "08",
+      "score": 0.8307,
+      "runner_up_score": 0.4611,
+      "asset": "DUIICONS171.UIICONS171#08"
+    },
+    "Lacerate": {
+      "label": "161",
+      "score": 0.7653,
+      "runner_up_score": 0.4817,
+      "asset": "DUIICONS171.UIICONS171#161"
+    },
+    "Frenzy": {
+      "label": "21",
+      "score": 0.844,
+      "runner_up_score": 0.5558,
+      "asset": "DUIICONS171.UIICONS171#21"
+    },
+    "Outrage": {
+      "label": "102",
+      "score": 0.7883,
+      "runner_up_score": 0.2694,
+      "asset": "DUIICONS171.UIICONS171#102"
+    },
+    "Frenetic Bombardment": {
+      "label": "110",
+      "score": 0.8221,
+      "runner_up_score": 0.5496,
+      "asset": "DUIICONS171.UIICONS171#110"
+    },
+    "Severe Punishment": {
+      "label": "05",
+      "score": 0.8117,
+      "runner_up_score": 0.7112,
+      "asset": "DUIICONS171.UIICONS171#05"
+    },
+    "Channel Hate": {
+      "label": "03",
+      "score": 0.87,
+      "runner_up_score": 0.5517,
+      "asset": "DUIICONS171.UIICONS171#03"
+    },
+    "Remorseless Recovery": {
+      "label": "150",
+      "score": 0.8062,
+      "runner_up_score": 0.3271,
+      "asset": "DUIICONS171.UIICONS171#150"
+    },
+    "Revenge": {
+      "label": "56",
+      "score": 0.817,
+      "runner_up_score": 0.5792,
+      "asset": "DUIICONS171.UIICONS171#56"
+    }
+  }
+}

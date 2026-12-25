@@ -1,0 +1,1376 @@
+{
+  "schema": 1,
+  "source": "ship-script.json (live-shipexit-20261013b)",
+  "source_objectives_sha256": "083c51b2aaa783ea5bed11408e86448ce06a06d70bc279655563665b12a6edbb",
+  "evidence": "Decoded interface 54 content. Triggers, XP and NPC behaviour are separate.",
+  "steps": [
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 1,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Brainiac's ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 1,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Brainiac's ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 1
+            },
+            {
+              "type": 3,
+              "key": 3,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Move to Superman and Speak with Him",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8327267,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8327267,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  -44.79901885986328,
+                  -131.50559997558594,
+                  48.9400520324707
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 3,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Move to Superman and Speak with Him",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 3
+            },
+            {
+              "type": 3,
+              "key": 4,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Clear Debris from Door",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8327267
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 4,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Clear Debris from Door",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 4
+            },
+            {
+              "type": 3,
+              "key": 5,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8327272,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8327272,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  -0.7248942255973816,
+                  -54.927616119384766,
+                  48.95366668701172
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 5,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 5
+            },
+            {
+              "type": 3,
+              "key": 6,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Brainiac's ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8327272
+            },
+            {
+              "type": 3,
+              "key": 8330849,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330849,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  68.70838165283203,
+                  -55.12782669067383,
+                  48.91266632080078
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330849
+            },
+            {
+              "type": 3,
+              "key": 8326313,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8326313,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  79.33908081054688,
+                  -83.42877960205078,
+                  54.85062026977539
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8326313
+            },
+            {
+              "type": 3,
+              "key": 8330850,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330850,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  234.18048095703125,
+                  -101.45794677734375,
+                  21.972667694091797
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 6,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Brainiac's ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 6
+            },
+            {
+              "type": 3,
+              "key": 7,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330850
+            },
+            {
+              "type": 3,
+              "key": 8330851,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330851,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  328.01678466796875,
+                  -21.139684677124023,
+                  21.90266990661621
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 7,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 7
+            },
+            {
+              "type": 3,
+              "key": 8,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Make Your Way To the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Make Your Way To the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 8
+            },
+            {
+              "type": 3,
+              "key": 9,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Overseer",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 9,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Overseer",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 9
+            },
+            {
+              "type": 3,
+              "key": 10,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Make Your Way To the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330851
+            },
+            {
+              "type": 3,
+              "key": 8330852,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330852,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  469.4548034667969,
+                  38.79044723510742,
+                  21.962671279907227
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330852
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 11,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat All Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8330854,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330854,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  603.7291259765625,
+                  29.41243553161621,
+                  22.045166015625
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 11,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat All Brainiac Sentries",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 11
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330854
+            },
+            {
+              "type": 3,
+              "key": 8330855,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330855,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  671.2526245117188,
+                  29.0421142578125,
+                  6.287237644195557
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 10,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Make Your Way To the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 10
+            },
+            {
+              "type": 3,
+              "key": 12,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 3,
+              "key": 13,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Overseer",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 13,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Overseer",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 13
+            },
+            {
+              "type": 3,
+              "key": 14,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Deactivate Force Field",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330855
+            },
+            {
+              "type": 3,
+              "key": 8330856,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330856,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  691.1730346679688,
+                  42.69845199584961,
+                  6.295395374298096
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 14,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Deactivate Force Field",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 14
+            },
+            {
+              "type": 3,
+              "key": 15,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy Power Couplings",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 3,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330856
+            },
+            {
+              "type": 3,
+              "key": 8330857,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330857,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  691.1356811523438,
+                  28.994873046875,
+                  6.052690505981445
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 15,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy Power Couplings",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 3,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 15,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy Power Couplings",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 2,
+                "goal": 3,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 15,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy Power Couplings",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 3,
+                "goal": 3,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 15
+            },
+            {
+              "type": 3,
+              "key": 12,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Destroy the Ship's Central AI Core",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 12
+            },
+            {
+              "type": 3,
+              "key": 16,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Exploding Ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8330398,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330398,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  691.2681884765625,
+                  82.6256103515625,
+                  8.026114463806152
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 8330857
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330398
+            },
+            {
+              "type": 3,
+              "key": 8330399,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330399,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  459.6697082519531,
+                  98.55696868896484,
+                  6.649531841278076
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 16,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Escape Exploding Ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 16
+            },
+            {
+              "type": 3,
+              "key": 17,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 4,
+              "key": 8330399
+            },
+            {
+              "type": 3,
+              "key": 8330858,
+              "value_type": 52,
+              "value": {
+                "u32_0": 8302215,
+                "u32_4": 8330858,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  418.23065185546875,
+                  107.80039978027344,
+                  6.8454203605651855
+                ],
+                "f_70": 0.0,
+                "f_74": 1000000.0,
+                "u8_78": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": [
+        {
+          "index": 1,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 17,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Defeat Brainiac",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 1,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            },
+            {
+              "type": 4,
+              "key": 17
+            },
+            {
+              "type": 3,
+              "key": 18,
+              "value_type": 50,
+              "value": {
+                "u8_0": 0,
+                "u8_1": 0,
+                "category": 2,
+                "text": "Leave Brainiac's Ship",
+                "has_ext": 0,
+                "ext": null,
+                "progress": 0,
+                "goal": 1,
+                "flag": 1,
+                "tail_signed": 0
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sequence": 0,
+          "changes": [
+            {
+              "type": 3,
+              "key": 8321999,
+              "value_type": 52,
+              "value": {
+                "u32_0": 4294967295,
+                "u32_4": 8321999,
+                "u8_8": 0,
+                "u8_9": 0,
+                "i32_c": 2,
+                "text": "",
+                "has_ext": 0,
+                "ext": null,
+                "position": [
+                  375.5,
+                  108.5,
+                  9.160999298095703
+                ],
+                "f_70": 1.0,
+                "f_74": 250000.0,
+                "u8_78": 1
+              }
+            },
+            {
+              "type": 4,
+              "key": 8330858
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

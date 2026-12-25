@@ -1,5 +1,5 @@
 name: Send a recording
-description: Share a recording made with the DCUO Rebirth Recorder
+description: Share gameplay you recorded, or call something from the checklist
 title: "Recording: "
 labels: [recording]
 body:
@@ -7,26 +7,26 @@ body:
     id: file
     attributes:
       label: Your recording
-      description: Drag the .dcuorec.gz file here and wait for the upload to finish.
+      description: Drag the .dcuorec.gz file here and wait for the upload to finish. Leave it empty if you're just calling something you plan to record.
     validations:
-      required: true
+      required: false
   - type: textarea
     id: played
     attributes:
       label: What did you play?
-      description: Mission, alert, raid or area names. "Just flew around Gotham" is fine too.
+      description: Missions, alerts, raids, powers, zones. "Just flew around Gotham" is fine too.
       placeholder: "Gorilla Grodd's Lab, then some street fights in Metropolis"
     validations:
       required: true
   - type: input
     id: level
     attributes:
-      label: Your level, or combat rating
-      placeholder: "Level 12, or CR 210"
+      label: Your side, mentor, power and level or CR
+      placeholder: "Villain, Joker, Gadgets, level 12"
   - type: checkboxes
     id: consent
     attributes:
       label: Before you send it
       options:
-        - label: I recorded this myself, and I understand that anyone can download it from this page.
+        - label: I recorded this myself. Anyone can download it from here, and I release it under CC0 so anyone can build with it.
           required: true

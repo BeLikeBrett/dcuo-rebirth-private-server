@@ -1,121 +1,116 @@
-![DCUO Rebirth: bringing DC Universe Online to a server of its own](docs/banner.png)
-
-<h3 align="center">A fan-made private server for DC Universe Online. Play the game, press record, and help us rebuild it.</h3>
+<p align="center"><img src="docs/banner.jpg" alt="DCUO Rebirth, an open source private server for DC Universe Online"></p>
 
 <p align="center">
-<a href="../../releases/latest/download/dcuo-rebirth-windows.zip"><img src="docs/windows.png" width="330" alt="Download for Windows 10 and 11"></a>
-<a href="../../releases/latest/download/dcuo-rebirth-linux.tar.gz"><img src="docs/linux.png" width="330" alt="Download for Linux"></a>
+  <a href="https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="docs/CHECKLIST.md"><b>Checklist</b></a> &nbsp;·&nbsp;
+  <a href="docs/DATA.md"><b>Data</b></a> &nbsp;·&nbsp;
+  <a href="#whats-in-right-now"><b>What works</b></a>
 </p>
 
-## Help in three steps
+I played DCUO through my teens, from 2016 to 2020, and I still miss how that era felt. This game is special, and there's so much potential left in it. I want to see it come alive again someday, with the community directly involved.
 
-![1. Open DCUO Recorder and press Start recording. 2. Play DCUO; missions, alerts and raids help most. 3. Press Stop, then Send it on GitHub, and drop the file in.](docs/steps.png)
+So this is two things:
 
-Unpack the download, open the folder and double-click **dcuo-recorder**. It doesn't install anything, so you won't find it in your start menu. Your system asks for permission first, because the recorder reads the game's network traffic.
-
-> [!IMPORTANT]
-> Press **Start recording** before you open the game. If the game is already running, the recorder misses the beginning.
-
-Any amount helps. We learn where enemies stand, what missions ask for and how fights work from people playing them. The recorder takes out your login, your chat and player names before you share anything.
-
-## What you get
-
-| | dcuo-recorder | dcuo-rebirth |
-| --- | --- | --- |
-| **Use it to** | Record your play and help the project | Start the game on a private server |
-| **Useful today?** | **Yes, this is the one we need you to run** | Only if you run your own server. There's no public one yet |
-| | <img src="docs/recorder.png" width="380" alt="The recorder window with its Start recording button"> | <img src="docs/client.png" width="380" alt="The client window with a server online and a Play button"> |
-
-## How far along is it?
-
-| | |
+| 🌐 **The foundation, for everyone** | 💙 **My own server, Classic+** |
 | --- | --- |
-| ✅ **Works** | Logging in, making a character, the tutorial ship, Gorilla Grodd's Lab |
-| 🔨 **Being built** | Rage, Fire and Hope powers |
-| 🎥 **Needs your recordings** | Open-world missions, alerts, raids |
-| 💤 **Not started** | Gear, vendors, flight, playing together |
+| Recordings of the real game, the tools to make more, and a working server you can run at home. All open. Want a launch-day server, a PvP server or something nobody's thought of? Take it and build it. | My take on bringing the classic era back, with some new ideas on top, like a Hope power. It's built on the same foundation, and you don't have to like my ideas to use the rest. |
 
-## Good to know
+<p align="center"><img src="docs/launcher.png" width="760" alt="The DCUO Rebirth launcher"></p>
 
-<details>
-<summary><b>What exactly is in a recording?</b></summary>
+## Try it
 
-**Kept:** enemies, objectives, items, map areas, abilities and damage. Your character's movement is kept, without its name.
+1. Have DCUO installed, from Steam or Daybreak's launcher. It's free.
+2. [Download DCUO Rebirth](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest) for Windows or Linux and extract the whole folder.
+3. Open `dcuo-rebirth` and hit **Play**. It starts a server on your PC and drops you into character select.
 
-**Removed:**
+Windows will warn you because the app isn't signed: **More info**, then **Run anyway**. If the server won't let you in, your DCUO patch may be one I haven't tested. [Tell me](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=problem.yml).
 
-- your login, session and account
-- chat, mail, friends, leagues, groups and trades
-- everything you typed
-- other players appearing near you
-- any other message that contains a player's name, an email address or a Steam id
+## What's in right now
 
-The recorder only keeps connections that open with the game's own handshake. The uncleaned file is deleted as soon as the clean one is saved.
+It's early. You can make a character, beat Brainiac's ship, clear Grodd's Lab and run around Metropolis. After that you hit a wall, because the rest isn't built yet.
 
-- **On Windows**, recording uses the packet monitor that comes with Windows 10 and 11. While you record, it writes other UDP network traffic to a temporary file too. The recorder filters that file and deletes it when you press Stop.
-- **On Linux**, other traffic is never written to disk.
+✅ works &nbsp; 🟡 partly &nbsp; ❌ not yet
 
-The cleaning rules are in [`recorder/src/clean.rs`](recorder/src/clean.rs). No filter is perfect, and a file attached on GitHub is public, so only send what you're comfortable sharing.
+### Powers
 
-</details>
+Every power is unlocked in the character creator. **Only three of the fifteen actually do anything.**
 
-<details>
-<summary><b>Can this get my account banned?</b></summary>
+| Power | | What you get |
+| --- | :-: | --- |
+| Rage | 🟡 | 24 abilities cast. Numbers, combos and tank role are unfinished. |
+| Ice | 🟡 | 5 cast: Snowball, Reflection, Frost Slam, Resonating Gale, Ice Boulder Strike. |
+| Fire | 🟡 | 3 of 26: Enflame, Flashpoint, Detonate. |
+| Gadgets, Mental, Nature, Sorcery | ❌ | You can pick them, but nothing casts. |
+| Atomic, Celestial, Earth, Electricity, Light, Munitions, Quantum, Water | ❌ | Same. |
 
-The recorder only listens to network traffic. It doesn't touch the game, change anything or send anything to it. Daybreak could still object to it under the game's terms, so that's your decision.
+### Leveling and story
 
-</details>
+| | | |
+| --- | :-: | --- |
+| Brainiac's ship | ✅ | All 23 steps, heroes only. You leave around level 4. |
+| Grodd's Lab | ✅ | Start to finish, but it gives no mission XP yet. |
+| Leveling past the tutorial | ❌ | Only the ship gives real XP, so you're stuck around level 4. |
+| Health, power and damage per level | 🟡 | Placeholder numbers. Skill points don't do anything. |
+| Metropolis | 🟡 | About 1,300 NPCs and objects are there. No missions. |
+| Gotham, Watchtower, Hall of Doom | ❌ | |
+| Villain story | ❌ | |
 
-<details>
-<summary><b>Do I need to buy or download anything else?</b></summary>
+### Everything else
 
-No. You need your own installed copy of DC Universe Online from Steam. No game files are shared here, and please don't post any.
+| | | |
+| --- | :-: | --- |
+| Character creator, movement, map | ✅ | |
+| Weapons | 🟡 | All in the creator. Hand Blast may not attack in Grodd's Lab. |
+| Getting knocked out | ❌ | Your health stops at 1. |
+| Loot, gear, styles, vendors | ❌ | Inventory and Style open empty. |
+| On Duty, alerts, duos, raids | ❌ | On Duty never finishes loading. |
+| Playing with other people | ❌ | One player at a time for now. |
 
-</details>
+## How to help
 
-<details>
-<summary><b>Does it work on PlayStation, Xbox or Switch?</b></summary>
+**Play DCUO and record it.** The server can only copy what we've seen the real game do, so recordings are the thing we need most. Any level, any content, any patch.
 
-No, only on a PC running Windows or Linux.
+Open the **Record** tab, hit Record, then play like normal. When you're done, hit Stop and send it if you want to. Your login, chat, mail, friends, league and every player name are wiped before the file is saved, and nothing uploads by itself.
 
-</details>
+<p align="center"><img src="docs/recorder.png" width="760" alt="The Record tab, with the recording steps and the project goals"></p>
 
-<details>
-<summary><b>Can I send a capture I already made?</b></summary>
+**The big goal is the full story, level 1 to 30, for all six mentors.** The [checklist](docs/CHECKLIST.md) has every mission and what's still missing.
 
-Yes. Clean a Wireshark or tcpdump capture first, then attach the result to a [new recording](../../issues/new?template=recording.yml):
+**Can you code?** Pick anything marked 🟡 or ❌ above. Fire is the first power I want finished, since it's free, simple, and we already have the basics for all 26 abilities.
 
-```sh
-dcuo-recorder clean my-capture.pcapng cleaned.dcuorec.gz
-```
+## My server: Classic+
 
-GitHub accepts files up to 25 MB. About 40 minutes of play makes a 7 MB file.
+Think of it as DCUO in another timeline: the 2017 Water-era game kept growing, but the grind never took over.
 
-</details>
+- **Classic progression.** Vendor gear, colored sockets and R&D. No artifacts, no augment leveling, no paid shortcuts.
+- **Modern fun.** The good iconic powers and quality-of-life stuff from later years, retuned for older numbers.
+- **A world that feels busy.** Fewer hubs, real travel, the old duty finder, and content up to around CR 200.
+- **Heroes and villains together** for groups and leagues, each with their own story.
 
-<details>
-<summary><b>Which game version does the client need?</b></summary>
+### Hope
 
-The one from 1 October 2026. The client tells you if yours is different, and it doesn't change your game files.
+Hope isn't a real DCUO power. **I'm making it up.** It's Blue Lantern, and it plays as **healer or DPS**.
 
-</details>
+- **Heals ahead of time.** Shields and heals over time that keep a steady fight steady. It's weak at saving a group that's already going down.
+- **Short, flashy combos.** Hard-light fists, spears and waves that end in a big finisher.
+- **Hope Burns Bright.** For about 12 seconds your other abilities change: bigger constructs, extra hits, shields that spread.
 
-<details>
-<summary><b>How do I build it myself?</b></summary>
+24 abilities are designed. 3 are prototyped, and their animations still need work, so Hope is off in the download for now.
 
-You need [Rust](https://rustup.rs).
+After Hope I'd like to try **Experimental Serums** (Venom, tank) and maybe **Shadow** (controller).
 
-```sh
-cargo test
-cargo build --release
-```
+## For developers
 
-The programs end up in `target/release`. [docs/recording-format.md](docs/recording-format.md) describes the file format.
+| Folder | What's in it |
+| --- | --- |
+| [`server/`](server) | The server, in plain Python. `serve.py` starts it, `game_replay.py` runs the game side, and each power has a `_content` and a `_combat` file. |
+| [`server/world/`](server/world) | Missions, NPCs, abilities and zones as data. |
+| [`app/`](app) | The launcher and recorder, in Rust. |
+| [`crates/dcuo-net/`](crates/dcuo-net) | Reads DCUO's network protocol. |
+| [`docs/recording-format.md`](docs/recording-format.md) | How to read a recording. |
 
-</details>
+`cargo build --release` builds the app, and `./bundle.sh out` makes the full download.
 
-Something broken? [**Report a problem**](../../issues/new?template=problem.yml).
+The code is [MIT](LICENSE). The recordings are [CC0](docs/DATA.md), so do whatever you want with them.
 
----
-
-<sub>This is an unofficial fan project. It isn't affiliated with or endorsed by Daybreak Game Company, Dimensional Ink Games, DC or Warner Bros. DC Universe Online and its characters belong to their owners. The code here is original and under the [MIT licence](LICENSE).</sub>
+<sub>A fan project, not affiliated with Daybreak, Dimensional Ink or DC. No game files are included: you use your own install, and the launcher never changes it.</sub>

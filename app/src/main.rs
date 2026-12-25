@@ -1,0 +1,582 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+//! DCUO Rebirth: play on private servers, run one on this computer, and record the official game for the project.
+//!
+//!     dcuo-rebirth                         the window
+//!     dcuo-rebirth clean IN OUT            clean a pcap or pcapng file (Wireshark, tcpdump) so it can be shared
+//!     dcuo-rebirth --capture RAW SIGNAL    the recording helper; the window starts it by itself
+mod capfile;
+mod capture;
+mod clean;
+mod game;
+mod locate;
+mod record;
+mod server;
+mod settings;
+mod theme;
+
+use eframe::egui::{
+    self, pos2, vec2, Align, Align2, Color32, ColorImage, FontId, Layout, Rect, RichText, ScrollArea, Sense, Stroke, TextEdit, TextureHandle, Ui,
+    UiBuilder, ViewportCommand,
+};
+use game::Build;
+use record::Recorder;
+use settings::{Server, Settings};
+use std::path::PathBuf;
+use std::process::Child;
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::time::{Duration, Instant};
+use theme::*;
+
+const SIZE: [f32; 2] = [1000.0, 660.0];
+const CHECK_EVERY: Duration = Duration::from_secs(15);
+const PROJECT_PAGE: &str = "https://github.com/BeLikeBrett/dcuo-rebirth-private-server";
+
+enum Event {
+    Status(String, Option<Duration>),
+    Checked(PathBuf, Result<Build, String>),
+    Picked(Option<PathBuf>),
+    Art(ColorImage),
+    Characters(Result<Vec<server::Character>, String>),
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Status {
+    Checking,
+    Online(Duration),
+    Offline,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Screen {
+    Play,
+    Server,
+    Record,
+}
+
+struct Launcher {
+    screen: Screen,
+    settings: Settings,
+    status: Vec<Status>,
+    build: Option<Result<Build, String>>,
+    running: Option<Child>,
+    local: Option<server::Running>,
+    /// Play was pressed before the server on this computer was up.
+    play_when_ready: bool,
+    characters: Vec<server::Character>,
+    recorder: Recorder,
+    adding: Option<(String, String)>,
+    message: Option<String>,
+    last_check: Option<Instant>,
+    art: Option<TextureHandle>,
+    logo: TextureHandle,
+    events: (Sender<Event>, Receiver<Event>),
+}
+
+impl Launcher {
+    fn new(ctx: &egui::Context) -> Self {
+        theme::apply(ctx);
+        let mut settings = Settings::load();
+        if settings.game.as_ref().is_none_or(|g| !locate::exe(g).is_file()) {
+            settings.game = locate::find();
+        }
+        let mut launcher = Self {
+            screen: Screen::Play,
+            status: Vec::new(),
+            settings,
+            build: None,
+            running: None,
+            local: None,
+            play_when_ready: false,
+            characters: Vec::new(),
+            recorder: Recorder::new(ctx),
+            adding: None,
+            message: None,
+            last_check: None,
+            art: None,
+            logo: ctx.load_texture("logo", picture(include_bytes!("../assets/logo.png")).expect("the logo is a valid picture"), Default::default()),
+            events: channel(),
+        };
+        launcher.save();
+        launcher.check_game(ctx);
+        launcher.list_characters(ctx);
+        launcher
+    }
+
+    fn save(&mut self) {
+        if let Err(e) = self.settings.save() {
+            self.message = Some(format!("Couldn't save your settings: {e}"));
+        }
+    }
+
+    /// Runs slow work off the window's thread and wakes the window when it is done.
+    fn background(&self, ctx: &egui::Context, work: impl FnOnce() -> Option<Event> + Send + 'static) {
+        let (send, ctx) = (self.events.0.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            if let Some(event) = work() {
+                let _ = send.send(event);
+                ctx.request_repaint();
+            }
+        });
+    }
+
+    fn check_game(&mut self, ctx: &egui::Context) {
+        self.build = None;
+        let folder = self.settings.game.clone();
+        if let Some(folder) = folder.clone() {
+            self.background(ctx, move || {
+                let result = game::build(&folder).map_err(|e| e.to_string());
+                Some(Event::Checked(folder, result))
+            });
+        }
+        self.background(ctx, move || art(folder).map(Event::Art));
+    }
+
+    fn check_servers(&mut self, ctx: &egui::Context) {
+        self.last_check = Some(Instant::now());
+        self.status.resize(self.settings.servers.len(), Status::Checking);
+        for s in self.settings.servers.clone() {
+            self.background(ctx, move || {
+                let took = dcuo_net::probe::probe(&s.host, s.first_port..=s.last_port, Duration::from_secs(3));
+                Some(Event::Status(s.host, took.ok()))
+            });
+        }
+    }
+
+    fn list_characters(&self, ctx: &egui::Context) {
+        if server::folder().is_some() {
+            self.background(ctx, || Some(Event::Characters(server::characters().map_err(|e| e.to_string()))));
+        }
+    }
+
+    fn handle(&mut self, ctx: &egui::Context) {
+        while let Ok(event) = self.events.1.try_recv() {
+            match event {
+                Event::Status(host, took) => {
+                    for (s, status) in self.settings.servers.iter().zip(&mut self.status) {
+                        if s.host == host {
+                            *status = took.map_or(Status::Offline, Status::Online);
+                        }
+                    }
+                }
+                Event::Checked(folder, result) if self.settings.game.as_ref() == Some(&folder) => self.build = Some(result),
+                Event::Checked(..) | Event::Picked(None) => {}
+                Event::Art(image) => self.art = Some(ctx.load_texture("art", image, Default::default())),
+                Event::Characters(Ok(list)) => self.characters = list,
+                Event::Characters(Err(e)) => self.message = Some(format!("Couldn't read your characters: {e}")),
+                Event::Picked(Some(folder)) => match locate::from_picked(&folder) {
+                    Some(found) => {
+                        self.settings.game = Some(found);
+                        self.message = None;
+                        self.save();
+                        self.check_game(ctx);
+                    }
+                    None => self.message = Some("DCUO isn't in that folder. Pick the one it's installed in.".into()),
+                },
+            }
+        }
+        if let Some(child) = &mut self.running {
+            match child.try_wait() {
+                Ok(None) => ctx.request_repaint_after(Duration::from_secs(1)),
+                _ => {
+                    self.running = None;
+                    self.list_characters(ctx);
+                }
+            }
+        }
+        if let Some(last) = self.local.as_mut().and_then(server::Running::ended) {
+            (self.local, self.play_when_ready, self.last_check) = (None, false, None);
+            self.message = Some(format!("Server went down. {last}"));
+        }
+        if self.play_when_ready && self.local.as_ref().is_some_and(server::Running::ready) {
+            self.play_when_ready = false;
+            self.last_check = None;
+            self.launch();
+        }
+        if self.last_check.is_none_or(|t| t.elapsed() > CHECK_EVERY) && self.running.is_none() {
+            self.check_servers(ctx);
+        }
+        ctx.request_repaint_after(CHECK_EVERY);
+        self.recorder.step(ctx);
+    }
+
+    fn start_server(&mut self, ctx: &egui::Context) {
+        let Some(game) = &self.settings.game else {
+            self.message = Some("Your server needs DCUO installed. Pick its folder below.".into());
+            return;
+        };
+        let wake = ctx.clone();
+        self.message = None;
+        match server::Running::start(&locate::exe(game), self.settings.lan, move || wake.request_repaint()) {
+            Ok(s) => self.local = Some(s),
+            Err(e) => self.message = Some(format!("Server didn't start. {e}")),
+        }
+    }
+
+    fn selected(&self) -> (Server, Status) {
+        let at = self.settings.selected;
+        (self.settings.servers[at].clone(), self.status.get(at).copied().unwrap_or(Status::Checking))
+    }
+
+    fn start(&mut self, ctx: &egui::Context) {
+        let (server, status) = self.selected();
+        let ready = self.local.as_ref().is_some_and(server::Running::ready) || matches!(status, Status::Online(_));
+        if server.is_here() && !ready && server::folder().is_some() {
+            if self.local.is_none() {
+                self.start_server(ctx);
+            }
+            self.play_when_ready = self.local.is_some();
+        } else {
+            self.launch();
+        }
+    }
+
+    fn launch(&mut self) {
+        let Some(folder) = &self.settings.game else { return };
+        let s = &self.settings.servers[self.settings.selected];
+        let launch = game::Launch { game: folder, host: &s.host, ports: (s.first_port, s.last_port), session: &self.settings.player_key };
+        self.message = None;
+        match launch.start() {
+            Ok(child) => self.running = Some(child),
+            Err(e) => self.message = Some(format!("DCUO didn't start. {e}")),
+        }
+    }
+
+    fn header(&mut self, ui: &mut Ui, all: Rect) {
+        let area = Rect::from_min_size(all.min, vec2(all.width(), 92.0));
+        let drag = ui.interact(area, ui.scope_id().with("header"), Sense::click_and_drag());
+        if drag.drag_started() {
+            ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
+        }
+        let size = self.logo.resolution_vec2() * (430.0 / self.logo.resolution_vec2().x);
+        let at = Rect::from_center_size(pos2(all.center().x, 50.0), size);
+        ui.painter().image(self.logo.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        within(ui, Rect::from_min_size(all.right_top() + vec2(-90.0, 10.0), vec2(80.0, 22.0)), |ui| {
+            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                if theme::window_button(ui, true) {
+                    ui.ctx().send_viewport_cmd(ViewportCommand::Close);
+                }
+                if theme::window_button(ui, false) {
+                    ui.ctx().send_viewport_cmd(ViewportCommand::Minimized(true));
+                }
+            });
+        });
+        let server = self.local.as_ref().map(|s| if s.ready() { GREEN } else { AMBER });
+        let recording = self.recorder.is_recording().then_some(RED);
+        within(ui, Rect::from_min_size(pos2(all.center().x - 227.0, 94.0), vec2(460.0, 32.0)), |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                for (screen, name, dot) in [(Screen::Play, "Play", None), (Screen::Server, "Server", server), (Screen::Record, "Record", recording)] {
+                    if theme::tab(ui, name, self.screen == screen, dot) {
+                        (self.screen, self.message) = (screen, None);
+                        if screen == Screen::Server {
+                            self.list_characters(ui.ctx());
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    fn play(&mut self, ui: &mut Ui, all: Rect) {
+        let inside = theme::window(ui.painter(), Rect::from_center_size(pos2(all.center().x, 366.0), vec2(410.0, 440.0)), "Server Selection");
+        let (server, status) = self.selected();
+        let (line, color) = match (&self.local, status) {
+            (Some(s), _) if server.is_here() && !s.ready() => ("Starting up...".to_owned(), AMBER),
+            (_, Status::Online(t)) => (format!("Online, {} ms", t.as_millis().max(1)), GREEN),
+            (_, Status::Checking) => ("Checking...".to_owned(), SOFT),
+            (_, Status::Offline) if server.is_here() && server::folder().is_some() => ("Offline. Play boots it up for you.".to_owned(), SOFT),
+            (_, Status::Offline) => ("Offline".to_owned(), AMBER),
+        };
+        let list = Rect::from_min_max(inside.min, inside.max - vec2(0.0, 92.0));
+        let room = theme::column(ui.painter(), list, "Select Server");
+        within(ui, room, |ui| self.servers(ui));
+        within(ui, Rect::from_min_max(pos2(inside.left(), list.bottom()), inside.max), |ui| {
+            let (label, ready) = if self.running.is_some() {
+                ("In Game", false)
+            } else if self.play_when_ready {
+                ("Starting...", false)
+            } else {
+                ("Play", self.settings.game.is_some())
+            };
+            ui.vertical_centered(|ui| {
+                if theme::main_button(ui, label, ready, PLAY).clicked() {
+                    let ctx = ui.ctx().clone();
+                    self.start(&ctx);
+                }
+                ui.label(RichText::new(line).size(12.5).color(color));
+            });
+        });
+    }
+
+    fn servers(&mut self, ui: &mut Ui) {
+        let mut picked = None;
+        ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            for (i, server) in self.settings.servers.iter().enumerate() {
+                let dot = match self.status.get(i) {
+                    Some(Status::Online(_)) => GREEN,
+                    Some(Status::Offline) => MUTED,
+                    _ => AMBER,
+                };
+                let note = if server.is_here() { "Runs on your own PC".to_owned() } else { format!("{}:{}", server.host, server.first_port) };
+                if theme::row(ui, &server.name, &note, dot, i == self.settings.selected).clicked() {
+                    picked = Some(i);
+                }
+            }
+            ui.add_space(4.0);
+            if self.adding.is_some() {
+                self.add_form(ui);
+            } else {
+                ui.horizontal(|ui| {
+                    if ui.button("Add Server").clicked() {
+                        self.adding = Some(Default::default());
+                    }
+                    if !self.selected().0.is_here() && ui.button("Remove").clicked() {
+                        self.settings.servers.remove(self.settings.selected);
+                        (self.settings.selected, self.last_check) = (0, None);
+                        self.save();
+                    }
+                });
+            }
+        });
+        if let Some(i) = picked {
+            self.settings.selected = i;
+            self.save();
+        }
+    }
+
+    fn add_form(&mut self, ui: &mut Ui) {
+        let Some((name, address)) = &mut self.adding else { return };
+        ui.add(TextEdit::singleline(name).hint_text("Name").desired_width(f32::INFINITY));
+        let field = ui.add(TextEdit::singleline(address).hint_text("IP or address").desired_width(f32::INFINITY));
+        let (mut add, mut cancel) = (field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)), false);
+        ui.horizontal(|ui| {
+            add |= ui.button("Add").clicked();
+            cancel = ui.button("Cancel").clicked();
+        });
+        if cancel {
+            self.adding = None;
+        } else if add {
+            match Server::parse(name, address) {
+                Ok(server) => {
+                    self.settings.servers.push(server);
+                    self.settings.selected = self.settings.servers.len() - 1;
+                    (self.adding, self.message, self.last_check) = (None, None, None);
+                    self.save();
+                }
+                Err(e) => self.message = Some(e.into()),
+            }
+        }
+    }
+
+    fn server(&mut self, ui: &mut Ui, all: Rect) {
+        let inside = theme::window(ui.painter(), wide(all), "Your Server");
+        let (left, right) = split(inside);
+        let room = theme::column(ui.painter(), Rect::from_min_size(left.min, vec2(left.width(), 172.0)), "Characters");
+        within(ui, room, |ui| self.characters(ui));
+        let room = theme::column(ui.painter(), Rect::from_min_max(left.min + vec2(0.0, 182.0), left.max), "Log");
+        within(ui, room, |ui| {
+            let log = self.local.as_ref().map(server::Running::log).unwrap_or_default();
+            ScrollArea::both().id_salt("log").stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
+                ui.add(egui::Label::new(RichText::new(log).monospace().color(SOFT)).extend());
+            });
+        });
+        let there = server::folder();
+        let (title, note, color) = match &self.local {
+            Some(s) if s.ready() => ("Online", "Hit Play and you're in. Closing this window shuts it down.", GREEN),
+            Some(_) => ("Starting up...", "Loading zones and NPCs, give it a few seconds.", AMBER),
+            None if there.is_none() => ("Missing", "Can't find the server folder. Extract the whole download, then run it from there.", AMBER),
+            None => ("Offline", "Runs on your PC. No subscription, no Daybreak login.", MUTED),
+        };
+        let room = theme::column(ui.painter(), Rect::from_min_max(right.min, right.max - vec2(0.0, 78.0)), "Status");
+        within(ui, room, |ui| {
+            ui.label(RichText::new(title).font(theme::square(24.0)).color(color));
+            ui.label(note);
+            ui.add_space(10.0);
+            if ui.add_enabled(self.local.is_none(), egui::Checkbox::new(&mut self.settings.lan, "Open to other PCs on my network")).changed() {
+                self.save();
+            }
+            if self.settings.lan {
+                ui.label(RichText::new("One player at a time for now.").size(12.5).color(MUTED));
+            }
+            ui.add_space(12.0);
+            theme::heading(ui, "Mod it");
+            ui.label("It's all Python and JSON. Change a file, restart, see it in game.");
+            if there.is_some() && ui.button("Open Server Folder").clicked() {
+                record::open(there.as_ref().unwrap().as_os_str());
+            }
+        });
+        within(ui, Rect::from_min_max(pos2(right.left(), right.bottom() - 74.0), right.max), |ui| {
+            if self.local.is_some() {
+                if theme::main_button(ui, "Stop", self.running.is_none(), DANGER).clicked() {
+                    (self.local, self.play_when_ready, self.last_check) = (None, false, None);
+                }
+            } else if theme::main_button(ui, "Start", there.is_some(), PLAY).clicked() {
+                let ctx = ui.ctx().clone();
+                self.start_server(&ctx);
+            }
+        });
+    }
+
+    fn characters(&mut self, ui: &mut Ui) {
+        let mut moved = None;
+        if self.characters.is_empty() {
+            ui.label("No characters yet. Hit Play and make one.");
+            return;
+        }
+        ScrollArea::vertical().id_salt("characters").max_height(78.0).auto_shrink([false, true]).show(ui, |ui| {
+            for c in &self.characters {
+                ui.horizontal(|ui| {
+                    let (rect, _) = ui.allocate_exact_size(vec2(210.0, 32.0), Sense::hover());
+                    let paint = ui.painter().with_clip_rect(rect);
+                    paint.text(rect.left_center() - vec2(0.0, 7.0), Align2::LEFT_CENTER, &c.name, theme::square(15.0), TEXT);
+                    paint.text(rect.left_center() + vec2(0.0, 9.0), Align2::LEFT_CENTER, format!("Level {} {}", c.level, c.power), FontId::proportional(12.0), MUTED);
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let now = if c.place.is_empty() { "New" } else { &c.place };
+                        egui::ComboBox::from_id_salt(c.slot).width(200.0).selected_text(now).show_ui(ui, |ui| {
+                            for (id, title) in server::PLACES {
+                                if ui.selectable_label(false, title).clicked() {
+                                    moved = Some((c.slot, id));
+                                }
+                            }
+                        });
+                    });
+                });
+            }
+        });
+        ui.label(RichText::new("Pick a zone to warp them there. Log out first.").size(12.5).color(MUTED));
+        if let Some((slot, place)) = moved {
+            self.message = server::place(slot, place).err().map(|e| format!("Couldn't warp that character. {e}"));
+            self.list_characters(ui.ctx());
+        }
+    }
+
+    fn footer(&mut self, ui: &mut Ui, all: Rect) {
+        let area = Rect::from_min_max(pos2(all.left(), all.bottom() - 52.0), all.max);
+        let (title, note, color) = match (&self.settings.game, &self.build) {
+            (None, _) => ("DCUO not found", "Install it, or point me to the folder.", AMBER),
+            (_, None) => ("Checking your DCUO install...", "", SOFT),
+            (_, Some(Ok(Build::Supported))) => ("DCUO found", "Good to go.", GREEN),
+            (_, Some(Ok(Build::Other))) => ("DCUO found", "The server hasn't been tested on this patch yet. Recording works.", GREEN),
+            (_, Some(Err(_))) => ("Couldn't read DCUO", "Pick the folder again.", AMBER),
+        };
+        let mut choose = false;
+        within(ui, area.shrink2(vec2(20.0, 10.0)), |ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("GitHub").clicked() {
+                    record::open(PROJECT_PAGE.as_ref());
+                }
+                choose = ui.button("Change Folder").clicked();
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    ui.label(RichText::new(title).font(theme::square(14.0)).color(color));
+                    ui.label(RichText::new(note).size(13.0).color(SOFT));
+                });
+            });
+        });
+        if choose {
+            self.background(ui.ctx(), || Some(Event::Picked(rfd::FileDialog::new().set_title("Pick your DC Universe Online folder").pick_folder())));
+        }
+    }
+
+    /// Full width art along the top, sinking into the dark below.
+    fn backdrop(&self, ui: &Ui, all: Rect) {
+        let paint = ui.painter();
+        paint.rect_filled(all, 0, VOID);
+        if let Some(art) = &self.art {
+            let size = art.resolution_vec2() * (all.width() / art.resolution_vec2().x);
+            let at = Rect::from_min_size(all.min + vec2(0.0, 40.0), size);
+            paint.image(art.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+            theme::fade_down(paint, Rect::from_min_max(pos2(all.left(), at.bottom() - 170.0), at.max), Color32::TRANSPARENT, VOID);
+            theme::fade_down(paint, Rect::from_min_size(at.min, vec2(all.width(), 110.0)), VOID, Color32::TRANSPARENT);
+        }
+        if self.screen != Screen::Play {
+            paint.rect_filled(all, 0, Color32::from_rgba_unmultiplied(4, 14, 30, 120));
+        }
+    }
+}
+
+/// The window of the Server and Record screens.
+fn wide(all: Rect) -> Rect {
+    Rect::from_min_max(all.min + vec2(40.0, 140.0), all.max - vec2(40.0, 62.0))
+}
+
+/// Room for a wide column and a narrow one.
+fn split(inside: Rect) -> (Rect, Rect) {
+    let x = inside.right() - 330.0;
+    (Rect::from_min_max(inside.min, pos2(x - 10.0, inside.bottom())), Rect::from_min_max(pos2(x, inside.top()), inside.max))
+}
+
+fn within(ui: &mut Ui, area: Rect, body: impl FnOnce(&mut Ui)) {
+    ui.scope_builder(UiBuilder::new().max_rect(area), body);
+}
+
+/// A notice over the screen, just above the bottom.
+fn message(ui: &mut Ui, all: Rect, text: &str) {
+    let galley = ui.painter().layout(text.to_owned(), FontId::proportional(14.0), AMBER, 720.0);
+    let back = Rect::from_center_size(pos2(all.center().x, all.bottom() - 72.0 - galley.size().y / 2.0), galley.size() + vec2(36.0, 18.0));
+    ui.painter().rect(back, 1, Color32::from_rgba_unmultiplied(6, 20, 40, 246), Stroke::new(1.0, AMBER), egui::StrokeKind::Inside);
+    ui.painter().galley(back.min + vec2(18.0, 9.0), galley, AMBER);
+}
+
+fn picture(bytes: &[u8]) -> Option<ColorImage> {
+    let picture = image::load_from_memory(bytes).ok()?.to_rgba8();
+    Some(ColorImage::from_rgba_unmultiplied([picture.width() as usize, picture.height() as usize], &picture))
+}
+
+/// The big picture: the official launcher's own, read from the player's installed game, or ours if it isn't there.
+fn art(game: Option<PathBuf>) -> Option<ColorImage> {
+    let own = game.and_then(|g| std::fs::read(g.join("LaunchPad.libs/Web/images/login-background.png")).ok());
+    own.and_then(|b| picture(&b)).or_else(|| picture(include_bytes!("../assets/street.jpg")))
+}
+
+impl eframe::App for Launcher {
+    fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.handle(ctx);
+    }
+
+    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+        let all = ui.max_rect();
+        self.backdrop(ui, all);
+        self.header(ui, all);
+        match self.screen {
+            Screen::Play => self.play(ui, all),
+            Screen::Server => self.server(ui, all),
+            Screen::Record => {
+                let (left, right) = split(theme::window(ui.painter(), wide(all), "Record"));
+                self.recorder.show(ui, left, right);
+            }
+        }
+        self.footer(ui, all);
+        if let Some(text) = &self.message {
+            message(ui, all, text);
+        }
+        ui.painter().rect_stroke(all, 0, Stroke::new(1.0, Color32::from_rgb(52, 92, 140)), egui::StrokeKind::Inside);
+    }
+
+    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
+        self.recorder.window_closing();
+    }
+}
+
+fn window() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_title("DCUO Rebirth").with_app_id("dcuo-rebirth")
+            .with_inner_size(SIZE).with_decorations(false).with_resizable(false),
+        ..Default::default()
+    };
+    eframe::run_native("dcuo-rebirth", options, Box::new(|cc| Ok(Box::new(Launcher::new(&cc.egui_ctx)))))
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let result = match args[..] {
+        ["--capture", raw, signal] => capture::helper(raw.as_ref(), signal.as_ref()),
+        ["clean", input, output] => record::clean_file(input.as_ref(), output.as_ref()).map(|r| r.print()),
+        _ => window().map_err(|e| std::io::Error::other(e.to_string())),
+    };
+    if let Err(e) = result {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
+}

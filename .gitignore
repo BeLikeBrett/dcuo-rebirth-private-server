@@ -1,3 +1,7 @@
 /target
 *.pcap
 *.pcapng
+__pycache__/
+/out
+/out.tar
+*.sqlite3

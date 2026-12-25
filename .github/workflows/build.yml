@@ -22,17 +22,17 @@ jobs:
       - name: Record real traffic with the Windows packet monitor
         if: matrix.name == 'windows'
         shell: pwsh
-        run: ./recorder/tests/windows-capture.ps1
-      - name: Collect the programs
+        run: ./app/tests/windows-capture.ps1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Collect the program, the server and its Python
         shell: bash
-        run: |
-          mkdir out
-          for p in dcuo-recorder dcuo-rebirth; do cp target/release/$p out/ 2>/dev/null || cp target/release/$p.exe out/; done
-          cp LICENSE out/
+        run: ./bundle.sh out && tar cf out.tar out
       - uses: actions/upload-artifact@v4
         with:
           name: dcuo-rebirth-${{ matrix.name }}
-          path: out
+          path: out.tar
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -40,12 +40,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: notes
       - uses: actions/download-artifact@v4
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          chmod +x dcuo-rebirth-linux/dcuo-*
+          for os in linux windows; do tar xf dcuo-rebirth-$os/out.tar && rm -r dcuo-rebirth-$os && mv out dcuo-rebirth-$os; done
           tar czf dcuo-rebirth-linux.tar.gz dcuo-rebirth-linux
-          zip -r dcuo-rebirth-windows.zip dcuo-rebirth-windows
-          gh release create "$GITHUB_REF_NAME" dcuo-rebirth-linux.tar.gz dcuo-rebirth-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          zip -qr dcuo-rebirth-windows.zip dcuo-rebirth-windows
+          gh release create "$GITHUB_REF_NAME" dcuo-rebirth-linux.tar.gz dcuo-rebirth-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes/$GITHUB_REF_NAME.md
