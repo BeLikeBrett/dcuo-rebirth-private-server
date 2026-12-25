@@ -1,0 +1,9 @@
+[package]
+name = "server"
+description = "The DCUO Rebirth server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dcuo-net = { path = "../dcuo-net" }

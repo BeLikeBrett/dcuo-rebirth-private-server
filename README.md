@@ -4,7 +4,8 @@
   <a href="https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="docs/CHECKLIST.md"><b>Checklist</b></a> &nbsp;·&nbsp;
   <a href="docs/DATA.md"><b>Data</b></a> &nbsp;·&nbsp;
-  <a href="#whats-in-right-now"><b>What works</b></a>
+  <a href="#whats-in-right-now"><b>What works</b></a> &nbsp;·&nbsp;
+  <a href="docs/MY-SERVER.md"><b>What's different</b></a>
 </p>
 
 I played DCUO through my teens, from 2016 to 2020, and I still miss how that era felt. This game is special, and there's so much potential left in it. I want to see it come alive again someday, with the community directly involved.
@@ -13,7 +14,7 @@ So this is two things:
 
 | 🌐 **The foundation, for everyone** | 💙 **My own server, Classic+** |
 | --- | --- |
-| Recordings of the real game, the tools to make more, and a working server you can run at home. All open. Want a launch-day server, a PvP server or something nobody's thought of? Take it and build it. | My take on bringing the classic era back, with some new ideas on top, like a Hope power. It's built on the same foundation, and you don't have to like my ideas to use the rest. |
+| Recordings of the real game, the tools to make more, and a working server you can run at home. All open. Want a launch-day server, a PvP server or something nobody's thought of? Take it and build it. | My take on bringing the classic era back, with some new ideas on top, like console button prompts and a Hope power. It's built on the same foundation, and you don't have to like my ideas to use the rest. [What's different](docs/MY-SERVER.md) |
 
 <p align="center"><img src="docs/launcher.png" width="760" alt="The DCUO Rebirth launcher"></p>
 
@@ -25,7 +26,7 @@ So this is two things:
 
 After that it keeps itself up to date: when there's a new version, hit **Update** in the corner. Your characters and settings stay. If you modded the server, your copy is kept in `my-server`.
 
-**In game, hit F9 (or click both sticks) for the dev menu:** warp anywhere, set your level, god mode. Controllers work in the launcher too.
+**In game, hit F9 (or click both sticks) for the dev menu:** warp anywhere, set your level, god mode. Controllers work everywhere, with the buttons of the one you're holding.
 
 Windows will warn you because the app isn't signed: **More info**, then **Run anyway**. If the server won't let you in, your DCUO patch may be one I haven't tested. [Tell me](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=problem.yml).
 
@@ -84,24 +85,9 @@ Open the **Record** tab, hit Record, then play like normal. When you're done, hi
 
 ## My server: Classic+
 
-Think of it as DCUO in another timeline: the 2017 Water-era game kept growing, but the grind never took over.
+DCUO in another timeline: the 2017 Water-era game kept growing, but the grind never took over. Console button prompts and every power unlocked are in already. Classic gear, a busier world and a made-up Blue Lantern power called Hope are the plan.
 
-- **Classic progression.** Vendor gear, colored sockets and R&D. No artifacts, no augment leveling, no paid shortcuts.
-- **Modern fun.** The good iconic powers and quality-of-life stuff from later years, retuned for older numbers.
-- **A world that feels busy.** Fewer hubs, real travel, the old duty finder, and content up to around CR 200.
-- **Heroes and villains together** for groups and leagues, each with their own story.
-
-### Hope
-
-Hope isn't a real DCUO power. **I'm making it up.** It's Blue Lantern, and it plays as **healer or DPS**.
-
-- **Heals ahead of time.** Shields and heals over time that keep a steady fight steady. It's weak at saving a group that's already going down.
-- **Short, flashy combos.** Hard-light fists, spears and waves that end in a big finisher.
-- **Hope Burns Bright.** For about 12 seconds your other abilities change: bigger constructs, extra hits, shields that spread.
-
-24 abilities are designed. 3 are prototyped, and their animations still need work, so Hope is off in the download for now.
-
-After Hope I'd like to try **Experimental Serums** (Venom, tank) and maybe **Shadow** (controller).
+**[What's different and what's next](docs/MY-SERVER.md)**
 
 ## For developers
 
@@ -110,9 +96,10 @@ After Hope I'd like to try **Experimental Serums** (Venom, tank) and maybe **Sha
 | [`server/`](server) | The server, in plain Python. `serve.py` starts it, `game_replay.py` runs the game side, and each power has a `_content` and a `_combat` file. |
 | [`server/world/`](server/world) | Missions, NPCs, abilities and zones as data. |
 | [`app/`](app) | The launcher and recorder, in Rust. |
-| [`crates/ingame/`](crates/ingame) | Controller support and the dev menu, loaded into the game. |
+| [`crates/ingame/`](crates/ingame) | Controllers, console button prompts and the dev menu, loaded into the game. |
 | [`crates/look/`](crates/look) | The look both of them share. |
 | [`crates/dcuo-net/`](crates/dcuo-net) | Reads DCUO's network protocol. |
+| [`crates/server/`](crates/server) | The start of the server in Rust. Not used yet. |
 | [`docs/recording-format.md`](docs/recording-format.md) | How to read a recording. |
 
 `cargo build --release -p dcuo-rebirth` builds the app, and `./bundle.sh out` makes the full download. That one needs [uv](https://docs.astral.sh/uv/), mingw-w64 and `rustup target add x86_64-pc-windows-gnu`. On Linux you also need the libudev headers.

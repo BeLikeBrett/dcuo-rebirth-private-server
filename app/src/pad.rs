@@ -1,7 +1,8 @@
 //! Reads controllers for the launcher. How they move through a screen is in `look::pad`, shared with the in-game menu.
 use eframe::egui::{Context, Event, Key, Modifiers};
-use gilrs::{Axis, Button, Gilrs};
+use gilrs::{Axis, Button, Gamepad, Gilrs};
 use look::pad::{Buttons, Pad};
+use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
@@ -22,6 +23,31 @@ pub struct Controller {
     pad: Pad,
     used: bool,
     ctx: Context,
+}
+
+/// Where the launcher writes which controller was touched last. On Linux the game sees every one as an Xbox controller,
+/// and this lets it show the right buttons (crates/ingame/src/pad.rs).
+pub fn file() -> Option<PathBuf> {
+    Some(crate::settings::folder()?.join("pad"))
+}
+
+fn say(kind: &str) {
+    if let Some(file) = file() {
+        let _ = std::fs::write(file, kind);
+    }
+}
+
+const SONY: u16 = 0x054c;
+/// Steam's stand-in for a controller it has taken over. It says nothing about the real one.
+const STEAM: u16 = 0x28de;
+
+fn kind(vendor: Option<u16>, product: Option<u16>) -> Option<&'static str> {
+    match (vendor?, product) {
+        (SONY, Some(product)) if look::sony::is_ps5(product) => Some("ps5"),
+        (SONY, _) => Some("ps4"),
+        (STEAM, _) => None,
+        _ => Some("xbox"),
+    }
 }
 
 /// All connected controllers taken together.
@@ -49,9 +75,16 @@ impl Controller {
         let wake = ctx.clone();
         std::thread::spawn(move || {
             let Ok(mut gilrs) = Gilrs::new() else { return };
+            let ids = |g: Gamepad| kind(g.vendor_id(), g.product_id());
+            let mut touched = gilrs.gamepads().find_map(|(_, g)| ids(g)).unwrap_or("xbox");
+            say(touched);
             let mut last = State::default();
             loop {
-                gilrs.next_event_blocking(None);
+                let event = gilrs.next_event_blocking(None);
+                if let Some(kind) = event.and_then(|e| ids(gilrs.gamepad(e.id))).filter(|&k| k != touched) {
+                    touched = kind;
+                    say(kind);
+                }
                 let now = read(&gilrs);
                 if now != last {
                     last = now;
@@ -117,6 +150,14 @@ pub fn is_direction(event: &Event) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tells_controllers_apart() {
+        assert_eq!(kind(Some(SONY), Some(0x0ce6)), Some("ps5"));
+        assert_eq!(kind(Some(SONY), Some(0x09cc)), Some("ps4"));
+        assert_eq!(kind(Some(0x045e), Some(0x0b12)), Some("xbox"));
+        assert_eq!(kind(Some(STEAM), Some(0x11ff)), None);
+    }
 
     #[test]
     fn a_quick_press_counts_and_an_ignored_one_does_not() {

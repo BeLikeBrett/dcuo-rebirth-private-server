@@ -1,6 +1,7 @@
 //! The look of DC Universe Online's own windows, redrawn: blue glass with cut corners, steel title bars,
 //! teal list buttons and squared lettering. Nothing here is the game's artwork.
 pub mod pad;
+pub mod sony;
 
 use egui::{
     epaint::{Vertex, WHITE_UV}, pos2, vec2, Align2, Color32, Context, CornerRadius, CursorIcon, FontData, FontDefinitions, FontFamily, FontId,

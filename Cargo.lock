@@ -415,14 +415,14 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "dcuo-net"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "aes",
 ]
 
 [[package]]
 name = "dcuo-rebirth"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "dcuo-net",
  "eframe",
@@ -1143,7 +1143,7 @@ dependencies = [
 
 [[package]]
 name = "ingame"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "egui",
  "look",
@@ -1387,7 +1387,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "look"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "egui",
 ]
@@ -2402,6 +2402,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "server"
+version = "0.2.2"
+dependencies = [
+ "dcuo-net",
 ]
 
 [[package]]

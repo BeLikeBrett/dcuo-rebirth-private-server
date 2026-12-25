@@ -63,6 +63,10 @@ impl Launch<'_> {
         if matches!(self.host, "127.0.0.1" | "localhost") {
             command.env("DCUO_MENU", MENU);
         }
+        // Wine calls the whole computer "Z:".
+        if let Some(file) = crate::pad::file() {
+            command.env("DCUO_PAD", format!("{}{}", if cfg!(windows) { "" } else { "Z:" }, file.display()));
+        }
         command.args(self.args())
             .current_dir(exe.parent().unwrap_or(self.game))
             .env("SteamAppId", APP_ID)
