@@ -12,11 +12,11 @@ I played DCUO through my teens, from 2016 to 2020, and I still miss how that era
 
 <table>
   <tr>
-    <td width="54"><img src="docs/img/i-play.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-play.png" width="54" alt=""></td>
     <td><b>Play</b> puts you on my Classic+ server. It runs on your own PC, so there's no login and no subscription.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-record.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-record.png" width="54" alt=""></td>
     <td><b>Record</b> saves what you do in the official game, so it can be built here too.</td>
   </tr>
 </table>
@@ -34,27 +34,27 @@ Hit **Play** and you're on **Classic+**, my take on the 2017 era. It's picked fo
 
 <table>
   <tr>
-    <td width="54"><img src="docs/img/i-pad.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-pad.png" width="54" alt=""></td>
     <td><b>Real console button prompts</b><br>PlayStation or Xbox, the whole game shows the buttons of the one you hold.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-power.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-power.png" width="54" alt=""></td>
     <td><b>Every power unlocked</b><br>All fifteen are in the character creator. Fire, Ice and Rage fight so far.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-menu.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-menu.png" width="54" alt=""></td>
     <td><b>A dev menu</b><br>Hit F9. Warp anywhere, set your level, god mode, and one button to undo it.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-hero.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-hero.png" width="54" alt=""></td>
     <td><b>999 character slots</b><br>Your hero logs in right where you logged off.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-news.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-news.png" width="54" alt=""></td>
     <td><b>Always current</b><br>Live news and progress, and an Update tab when there's a new version.</td>
   </tr>
   <tr>
-    <td width="54"><img src="docs/img/i-lock.png" width="54" alt=""></td>
+    <td width="80"><img src="docs/img/i-lock.png" width="54" alt=""></td>
     <td><b>Your DCUO stays as it is</b><br>Rebirth never changes your install, so the official game still works.</td>
   </tr>
 </table>
@@ -63,15 +63,15 @@ Hit **Play** and you're on **Classic+**, my take on the 2017 era. It's picked fo
 
 <table>
   <tr>
-    <td width="104"><img src="docs/img/step1.png" width="104" alt=""></td>
+    <td width="130"><img src="docs/img/step1.png" width="104" alt=""></td>
     <td><b>Have DCUO installed</b><br>It's free on <a href="https://store.steampowered.com/app/24200/DC_Universe_Online/">Steam</a> or from <a href="https://www.dcuniverseonline.com">Daybreak</a>.</td>
   </tr>
   <tr>
-    <td width="104"><img src="docs/img/step2.png" width="104" alt=""></td>
+    <td width="130"><img src="docs/img/step2.png" width="104" alt=""></td>
     <td><b>Get Rebirth</b><br><a href="https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest">Download it</a> for Windows or Linux and extract the whole folder.</td>
   </tr>
   <tr>
-    <td width="104"><img src="docs/img/step3.png" width="104" alt=""></td>
+    <td width="130"><img src="docs/img/step3.png" width="104" alt=""></td>
     <td><b>Open it and hit Play</b><br>Classic+ starts on your PC, and you're at character select.</td>
   </tr>
 </table>
