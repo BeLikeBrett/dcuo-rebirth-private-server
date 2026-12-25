@@ -11,9 +11,10 @@ if [ -f "$out/python/python.exe" ]; then python="$out/python/python.exe" lib="$o
 else python="$out/python/bin/python3" lib="$out/python/lib/python3.13"; fi
 uv pip install --quiet --python "$python" --break-system-packages cryptography
 # The server needs none of this.
-rm -rf "$out/python/"{include,share,tcl,libs} "$out/python/lib/"{pkgconfig,itcl*,tcl*,tk*,thread*} "$out/python/DLLs/"{tcl*,tk*,_tkinter*} \
-  "$lib/"{test,idlelib,ensurepip,tkinter,turtledemo,lib2to3,site-packages/pip*} "$lib/lib-dynload/_tkinter"* "$out/python/lib/"lib{tcl,tk,python}*
-[ -d "$out/python/bin" ] && find "$out/python/bin" -type f ! -name 'python3*' -delete
-"$python" -B "$out/server/serve.py" characters --players "$tmp/players.sqlite3"
-"$python" -B -c 'from cryptography.hazmat.primitives.ciphers import Cipher; import sqlite3, zlib'
+rm -rf "$out/python/"{include,share,tcl,libs} "$out/python/DLLs/"{tcl*,tk*,_tkinter*} "$lib/"{test,idlelib,ensurepip,tkinter,turtledemo,site-packages/pip*}
+if [ -d "$out/python/bin" ]; then
+  rm -rf "$out/python/lib/"{pkgconfig,itcl*,tcl*,tk*,thread*} "$out/python/lib/"lib{tcl,tk,python}* "$lib/lib-dynload/_tkinter"*
+  find "$out/python/bin" -type f ! -name 'python3*' -delete
+fi
+"$python" -B app/tests/server-starts.py "$out/server"
 du -sh "$out"
