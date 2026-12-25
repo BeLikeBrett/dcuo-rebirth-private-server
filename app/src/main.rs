@@ -58,7 +58,7 @@ struct Launcher {
     settings: Settings,
     status: Vec<Status>,
     build: Option<Result<Build, String>>,
-    running: Option<Child>,
+    running: Option<(Child, Instant)>,
     local: Option<server::Running>,
     /// Play was pressed before the server on this computer was up.
     play_when_ready: bool,
@@ -174,11 +174,14 @@ impl Launcher {
                 },
             }
         }
-        if let Some(child) = &mut self.running {
+        if let Some((child, since)) = &mut self.running {
             match child.try_wait() {
                 Ok(None) => ctx.request_repaint_after(Duration::from_secs(1)),
                 _ => {
-                    self.running = None;
+                    if since.elapsed() < Duration::from_secs(20) {
+                        self.message = Some("DCUO closed right after it started. Open it once from Steam or its launcher so it can finish setting up, then try again.".into());
+                    }
+                    (self.running, self.last_check) = (None, None);
                     self.list_characters(ctx);
                 }
             }
@@ -236,7 +239,7 @@ impl Launcher {
         let launch = game::Launch { game: folder, host: &s.host, ports: (s.first_port, s.last_port), session: &self.settings.player_key };
         self.message = None;
         match launch.start() {
-            Ok(child) => self.running = Some(child),
+            Ok(child) => self.running = Some((child, Instant::now())),
             Err(e) => self.message = Some(format!("DCUO didn't start. {e}")),
         }
     }
@@ -283,6 +286,7 @@ impl Launcher {
         let (server, status) = self.selected();
         let (line, color) = match (&self.local, status) {
             (Some(s), _) if server.is_here() && !s.ready() => ("Starting up...".to_owned(), AMBER),
+            (Some(_), Status::Offline | Status::Checking) if server.is_here() => ("Online".to_owned(), GREEN),
             (_, Status::Online(t)) => (format!("Online, {} ms", t.as_millis().max(1)), GREEN),
             (_, Status::Checking) => ("Checking...".to_owned(), SOFT),
             (_, Status::Offline) if server.is_here() && server::folder().is_some() => ("Offline. Play boots it up for you.".to_owned(), SOFT),
@@ -561,7 +565,8 @@ impl eframe::App for Launcher {
 fn window() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_title("DCUO Rebirth").with_app_id("dcuo-rebirth")
-            .with_inner_size(SIZE).with_decorations(false).with_resizable(false),
+            .with_inner_size(SIZE).with_decorations(false).with_resizable(false)
+            .with_icon(eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png")).expect("the icon is a valid picture")),
         ..Default::default()
     };
     eframe::run_native("dcuo-rebirth", options, Box::new(|cc| Ok(Box::new(Launcher::new(&cc.egui_ctx)))))
