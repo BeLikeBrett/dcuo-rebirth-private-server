@@ -2,7 +2,7 @@
 
 Everything recorded so far, free for anyone. No sign-up and no permission needed.
 
-**[Download the recordings](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/tag/data-1)** (31 MB, 13 files, about 6.6 hours, 457,000 messages)
+**[Download the recordings](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/tag/data-1)** (33 MB, 13 files, about 6.6 hours, 459,000 messages)
 
 | File | Minutes | What's in it |
 | --- | --: | --- |

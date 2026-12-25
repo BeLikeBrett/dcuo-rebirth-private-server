@@ -18,8 +18,6 @@ cp LICENSE README.md "$out/"; mkdir "$out/licenses"; cp crates/look/assets/*-LIC
 mkdir "$out/server"
 cp "$built/release/dcuo-server$exe" "$out/server/"
 "$built/release/dcuo-world$exe" pack "${WORLD:-server/world}" "$out/server/world" > /dev/null
-# Version 0.2.1 only takes a download that has this file. It is a note, not a program.
-cp server/serve.py "$out/server/"
 # How the server was packed. An update keeps a server that someone changed.
 (cd "$out" && find server -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > server.sha256)
 
