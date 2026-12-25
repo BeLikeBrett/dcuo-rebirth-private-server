@@ -6,15 +6,13 @@ Think of it as DCUO in another timeline: the 2017 Water-era game kept growing, b
 
 ## In now
 
-| | On the live PC game | Here |
-| --- | --- | --- |
-| **Button prompts** | A controller gets numbered dots, or nothing | The real console interface. L2/R2 or LT/RT light up their half of the tray, "Hold ○" or "Hold Ⓑ" on everything you can use, and console hints in every menu. |
-| **Controllers** | One at a time, and the game only knows Xbox ones | Whichever one you pick up, Xbox or PlayStation, with or without Steam. Go back to the keyboard and the prompts go back too. |
-| **Powers** | Some are paid or need a membership | All unlocked in the creator. [Three work so far.](CHECKLIST.md#powers) |
-| **Character slots** | Limited, more cost money | 999 |
-| **Dev menu** | No | F9, or click both sticks: warp anywhere, set your level, god mode, and one button back to normal |
-| **Your characters outside the game** | A list to pick from | A sheet for each one, and you can copy it or start it over before you log in |
-| **Loading into a zone** | 7.2 seconds | 3.6 seconds, measured on the same PC |
+- **Button prompts.** The real console interface. L2/R2 or LT/RT light up their half of the tray, "Hold ○" or "Hold Ⓑ" on everything you can use, and console hints in every menu. <br><sub>On the live PC game: a controller gets numbered dots, or nothing.</sub>
+- **Controllers.** Whichever one you pick up, Xbox or PlayStation, with or without Steam. Go back to the keyboard and the prompts go back too. <br><sub>On the live PC game: one at a time, and the game only knows Xbox ones.</sub>
+- **Powers.** All unlocked in the creator. [Three work so far.](CHECKLIST.md#powers) <br><sub>On the live PC game: some are paid or need a membership.</sub>
+- **Character slots.** 999 of them. <br><sub>On the live PC game: limited, more cost money.</sub>
+- **Dev menu.** F9, or click both sticks: warp anywhere, set your level, god mode, and one button back to normal. <br><sub>On the live PC game: there isn't one.</sub>
+- **Your characters outside the game.** A sheet for each one, and you can copy it or start it over before you log in. <br><sub>On the live PC game: a list to pick from.</sub>
+- **Loading into a zone.** 3.6 seconds, measured on the same PC. <br><sub>On the live PC game: 7.2 seconds.</sub>
 
 ## Next
 

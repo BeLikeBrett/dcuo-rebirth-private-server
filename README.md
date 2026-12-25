@@ -12,11 +12,11 @@ I played DCUO through my teens, from 2016 to 2020, and I still miss how that era
 
 <table>
   <tr>
-    <td><img src="docs/img/i-play.png" width="54" alt=""></td>
+    <td width="54"><img src="docs/img/i-play.png" width="54" alt=""></td>
     <td><b>Play</b> puts you on my Classic+ server. It runs on your own PC, so there's no login and no subscription.</td>
   </tr>
   <tr>
-    <td><img src="docs/img/i-record.png" width="54" alt=""></td>
+    <td width="54"><img src="docs/img/i-record.png" width="54" alt=""></td>
     <td><b>Record</b> saves what you do in the official game, so it can be built here too.</td>
   </tr>
 </table>
@@ -28,22 +28,34 @@ It's free, open source, and uses the DCUO you already have installed.
 
 ## One launcher for everything
 
-<p align="center"><img src="docs/img/launcher.jpg" width="100%" alt="The launcher, with news, your last played hero, what's being built, and the Play button"></p>
+<p align="center"><picture><source media="(max-width: 600px)" srcset="docs/img/launcher-phone.jpg"><img width="100%" src="docs/img/launcher.jpg" alt="The launcher, with news, your last played hero, what's being built, and the Play button"></picture></p>
 
 Hit **Play** and you're on **Classic+**, my take on the 2017 era. It's picked for you, and you can add other people's servers in the Servers tab. The **Record** tab is for the official game, and **Progress** shows what works so far.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-pad.png" width="68" alt=""><b>Real console button prompts</b><br>PlayStation or Xbox, the whole game shows the buttons of the one you hold.</td>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-power.png" width="68" alt=""><b>Every power unlocked</b><br>All fifteen are in the character creator. Fire, Ice and Rage fight so far.</td>
+    <td width="54"><img src="docs/img/i-pad.png" width="54" alt=""></td>
+    <td><b>Real console button prompts</b><br>PlayStation or Xbox, the whole game shows the buttons of the one you hold.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-menu.png" width="68" alt=""><b>A dev menu</b><br>Hit F9. Warp anywhere, set your level, god mode, and one button to undo it.</td>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-hero.png" width="68" alt=""><b>999 character slots</b><br>Your hero logs in right where you logged off.</td>
+    <td width="54"><img src="docs/img/i-power.png" width="54" alt=""></td>
+    <td><b>Every power unlocked</b><br>All fifteen are in the character creator. Fire, Ice and Rage fight so far.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-news.png" width="68" alt=""><b>Always current</b><br>Live news and progress, and an Update tab when there's a new version.</td>
-    <td width="50%" valign="top"><img align="left" src="docs/img/i-lock.png" width="68" alt=""><b>Your DCUO stays as it is</b><br>Rebirth never changes your install, so the official game still works.</td>
+    <td width="54"><img src="docs/img/i-menu.png" width="54" alt=""></td>
+    <td><b>A dev menu</b><br>Hit F9. Warp anywhere, set your level, god mode, and one button to undo it.</td>
+  </tr>
+  <tr>
+    <td width="54"><img src="docs/img/i-hero.png" width="54" alt=""></td>
+    <td><b>999 character slots</b><br>Your hero logs in right where you logged off.</td>
+  </tr>
+  <tr>
+    <td width="54"><img src="docs/img/i-news.png" width="54" alt=""></td>
+    <td><b>Always current</b><br>Live news and progress, and an Update tab when there's a new version.</td>
+  </tr>
+  <tr>
+    <td width="54"><img src="docs/img/i-lock.png" width="54" alt=""></td>
+    <td><b>Your DCUO stays as it is</b><br>Rebirth never changes your install, so the official game still works.</td>
   </tr>
 </table>
 
@@ -51,14 +63,16 @@ Hit **Play** and you're on **Classic+**, my take on the 2017 era. It's picked fo
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/img/step1.png" alt="A controller"></td>
-    <td width="33%" align="center"><img src="docs/img/step2.png" alt="A download arrow"></td>
-    <td width="33%" align="center"><img src="docs/img/step3.png" alt="A play button"></td>
+    <td width="104"><img src="docs/img/step1.png" width="104" alt=""></td>
+    <td><b>Have DCUO installed</b><br>It's free on <a href="https://store.steampowered.com/app/24200/DC_Universe_Online/">Steam</a> or from <a href="https://www.dcuniverseonline.com">Daybreak</a>.</td>
   </tr>
   <tr>
-    <td valign="top"><b>Have DCUO installed</b><br>It's free on <a href="https://store.steampowered.com/app/24200/DC_Universe_Online/">Steam</a> or from <a href="https://www.dcuniverseonline.com">Daybreak</a>.</td>
-    <td valign="top"><b>Get Rebirth</b><br><a href="https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest">Download it</a> for Windows or Linux and extract the whole folder.</td>
-    <td valign="top"><b>Open it and hit Play</b><br>Classic+ starts on your PC, and you're at character select.</td>
+    <td width="104"><img src="docs/img/step2.png" width="104" alt=""></td>
+    <td><b>Get Rebirth</b><br><a href="https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest">Download it</a> for Windows or Linux and extract the whole folder.</td>
+  </tr>
+  <tr>
+    <td width="104"><img src="docs/img/step3.png" width="104" alt=""></td>
+    <td><b>Open it and hit Play</b><br>Classic+ starts on your PC, and you're at character select.</td>
   </tr>
 </table>
 
@@ -70,7 +84,7 @@ The pictures show the next version. It's almost out, and your launcher will offe
 
 It's early. You can make a hero, break out of Brainiac's ship, run around Metropolis and clear Grodd's Lab. After that you hit a wall, because the rest isn't built yet.
 
-<p align="center"><a href="docs/CHECKLIST.md"><img src="docs/img/board.png" width="100%" alt="How far the whole game is, and the six things being built right now. The checklist has the same numbers as text."></a></p>
+<p align="center"><a href="docs/CHECKLIST.md"><picture><source media="(max-width: 600px)" srcset="docs/img/board-phone.png"><img width="100%" src="docs/img/board.png" alt="How far the whole game is, and the six things being built right now. The checklist has the same numbers as text."></picture></a></p>
 
 | Works today | Not yet |
 | --- | --- |
@@ -84,7 +98,7 @@ It's early. You can make a hero, break out of Brainiac's ship, run around Metrop
 
 ## Help bring DCUO to the community
 
-<a href="docs/CHECKLIST.md#wanted"><img align="right" src="docs/img/wanted.jpg" width="40%" alt="Most Wanted, nobody has recorded these yet: a new character with another mentor, quick ones, your power, the missions up to level 12, alerts and raids. Reward: we build it for everybody."></a>
+<a href="docs/CHECKLIST.md#wanted"><img align="right" src="docs/img/wanted.jpg" width="380" vspace="8" alt="Most Wanted, nobody has recorded these yet: a new character with another mentor, quick ones, your power, the missions up to level 12, alerts and raids. Reward: we build it for everybody."></a>
 
 **You can help just by playing DCUO with a recorder on.**
 
@@ -100,28 +114,25 @@ The server can only copy what somebody has seen the real game do. Every mission,
 
 ### Two ways to record
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/record-launcher.jpg" alt="The Record tab of the launcher: hit Record, play like normal, stop and send it"></td>
-    <td width="50%"><img src="docs/img/record-terminal.png" alt="The recorder in a terminal, counting places, NPCs, powers, loot and voice lines while you play"></td>
-  </tr>
-  <tr>
-    <td valign="top"><b>In the launcher</b>
-      <ol>
-        <li>Open the <b>Record</b> tab and hit <b>Record</b>.</li>
-        <li>Open the official DCUO and play like normal.</li>
-        <li>Come back, hit <b>Stop</b>, then <b>Send</b>.</li>
-      </ol>
-    </td>
-    <td valign="top"><b>In a terminal, nothing to install</b>
-      <ol>
-        <li>Paste the line for your system.</li>
-        <li>Open the official DCUO and play like normal.</li>
-        <li>Press <b>Q</b> to stop, then <b>S</b> to send.</li>
-      </ol>
-    </td>
-  </tr>
-</table>
+**In the launcher**
+
+<picture><source media="(max-width: 600px)" srcset="docs/img/record-launcher-phone.jpg"><img align="right" width="400" vspace="8" src="docs/img/record-launcher.jpg" alt="The Record tab of the launcher: hit Record, play like normal, stop and send it"></picture>
+
+1. Open the **Record** tab and hit **Record**.
+2. Open the official DCUO and play like normal.
+3. Come back, hit **Stop**, then **Send**.
+
+<br clear="right">
+
+**In a terminal, nothing to install**
+
+<picture><source media="(max-width: 600px)" srcset="docs/img/record-terminal-phone.png"><img align="right" width="400" vspace="8" src="docs/img/record-terminal.png" alt="The recorder in a terminal, counting places, NPCs, powers, loot and voice lines while you play"></picture>
+
+1. Paste the line for your system.
+2. Open the official DCUO and play like normal.
+3. Press **Q** to stop, then **S** to send.
+
+<br clear="right">
 
 These two lines start working with the next version. Until then, use the launcher.
 
@@ -139,10 +150,11 @@ curl -fsSL https://raw.githubusercontent.com/BeLikeBrett/dcuo-rebirth-private-se
 
 ## Take it and make your own
 
-| The foundation, for everyone | Classic+, my server |
-| --- | --- |
-| The recordings, the tools and a server that works. Want launch-day DCUO, a PvP server or something nobody's thought of? It's all open. Build it. | What Play starts. It's DCUO in another timeline: the 2017 Water era kept growing, but the grind never took over. Next up are classic gear, a busier world and Hope, a Blue Lantern power I'm making up. |
-| **[How the data works](docs/DATA.md)** | **[What's different and what's next](docs/MY-SERVER.md)** |
+**The foundation, for everyone**<br>
+The recordings, the tools and a server that works. Want launch-day DCUO, a PvP server or something nobody's thought of? It's all open. Build it. **[How the data works](docs/DATA.md)**
+
+**Classic+, my server**<br>
+What Play starts. It's DCUO in another timeline: the 2017 Water era kept growing, but the grind never took over. Next up are classic gear, a busier world and Hope, a Blue Lantern power I'm making up. **[What's different and what's next](docs/MY-SERVER.md)**
 
 ## Questions
 
