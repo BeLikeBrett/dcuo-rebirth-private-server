@@ -171,7 +171,9 @@ fn heroes(args: &Args) -> Result<(), String> {
 fn main() {
     let mut words = std::env::args().skip(1);
     let command = words.next().unwrap_or_default();
-    let mut args = Args { players: PathBuf::from("players.sqlite3"), hope: false, lan: false, words: Vec::new() };
+    // Hope is off in the download. Whoever works on it turns it on for everything they start with DCUO_HOPE_POWER=1.
+    let hope = std::env::var("DCUO_HOPE_POWER").is_ok_and(|on| on == "1");
+    let mut args = Args { players: PathBuf::from("players.sqlite3"), hope, lan: false, words: Vec::new() };
     while let Some(word) = words.next() {
         match word.as_str() {
             "--players" => args.players = words.next().map(PathBuf::from).unwrap_or(args.players),
