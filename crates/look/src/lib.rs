@@ -1,6 +1,8 @@
 //! The look of DC Universe Online's own windows, redrawn: blue glass with cut corners, steel title bars,
 //! teal list buttons and squared lettering. Nothing here is the game's artwork.
-use eframe::egui::{
+pub mod pad;
+
+use egui::{
     epaint::{Vertex, WHITE_UV}, pos2, vec2, Align2, Color32, Context, CornerRadius, CursorIcon, FontData, FontDefinitions, FontFamily, FontId,
     Mesh, Painter, Pos2, Rect, Response, Role, Sense, Shape, Stroke, TextStyle, ThemePreference, Ui, Vec2, WidgetInfo,
 };
@@ -144,12 +146,16 @@ pub fn column(paint: &Painter, rect: Rect, title: &str) -> Rect {
 }
 
 pub fn heading(ui: &mut Ui, text: &str) {
-    ui.label(eframe::egui::RichText::new(text).font(square(14.0)).color(TEXT));
+    ui.label(egui::RichText::new(text).font(square(14.0)).color(TEXT));
 }
 
 fn button(ui: &mut Ui, label: &str, size: Vec2, enabled: bool) -> (Rect, Response, f32) {
     let (rect, response) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
     response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, label));
+    if response.has_focus() {
+        ui.painter().rect_stroke(rect.expand(3.0), 2, Stroke::new(2.0, AMBER), egui::StrokeKind::Outside);
+        response.scroll_to_me(None);
+    }
     let light = if !enabled { 0.0 } else if response.is_pointer_button_down_on() { -0.18 } else if response.hovered() || response.has_focus() { 0.2 } else { 0.0 };
     (rect, if enabled { response.on_hover_cursor(CursorIcon::PointingHand) } else { response }, light)
 }
@@ -200,20 +206,37 @@ pub fn tab(ui: &mut Ui, label: &str, selected: bool, dot: Option<Color32>) -> bo
     response.clicked()
 }
 
-/// The minimise and close buttons.
-pub fn window_button(ui: &mut Ui, close: bool) -> bool {
-    let (rect, response, light) = button(ui, if close { "Close" } else { "Minimise" }, vec2(34.0, 20.0), true);
+#[derive(Clone, Copy, PartialEq)]
+pub enum Corner {
+    Close,
+    FullScreen,
+    Window,
+    Minimise,
+}
+
+/// The buttons in the window's corner.
+pub fn window_button(ui: &mut Ui, kind: Corner) -> bool {
+    let close = kind == Corner::Close;
+    let name = match kind { Corner::Close => "Close", Corner::FullScreen => "Full screen (F11)", Corner::Window => "Back to a window (F11)", Corner::Minimise => "Minimise" };
+    let (rect, response, light) = button(ui, name, vec2(34.0, 20.0), true);
     let paint = ui.painter();
     let shape = [rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom() + vec2(12.0, 0.0), rect.left_top() + vec2(0.0, 6.0)];
     bevel(paint, &shape, rect, brighter(if close { DANGER } else { PICKED }, light));
     let (c, stroke) = (rect.center() + vec2(3.0, 0.0), Stroke::new(2.2, TEXT));
-    if close {
-        paint.line_segment([c + vec2(-4.0, -4.0), c + vec2(4.0, 4.0)], stroke);
-        paint.line_segment([c + vec2(4.0, -4.0), c + vec2(-4.0, 4.0)], stroke);
-    } else {
-        paint.line_segment([c + vec2(-5.0, 3.0), c + vec2(5.0, 3.0)], stroke);
+    let square = |at: Rect| paint.rect_stroke(at, 0, Stroke::new(1.8, TEXT), egui::StrokeKind::Inside);
+    match kind {
+        Corner::Close => {
+            paint.line_segment([c + vec2(-4.0, -4.0), c + vec2(4.0, 4.0)], stroke);
+            paint.line_segment([c + vec2(4.0, -4.0), c + vec2(-4.0, 4.0)], stroke);
+        }
+        Corner::Minimise => { paint.line_segment([c + vec2(-5.0, 3.0), c + vec2(5.0, 3.0)], stroke); }
+        Corner::FullScreen => { square(Rect::from_center_size(c, vec2(13.0, 10.0))); }
+        Corner::Window => {
+            square(Rect::from_center_size(c + vec2(2.0, -1.5), vec2(9.0, 7.0)));
+            square(Rect::from_center_size(c + vec2(-2.0, 1.5), vec2(9.0, 7.0)));
+        }
     }
-    response.clicked()
+    response.on_hover_text(name).clicked()
 }
 
 /// A list entry: a name, a quieter note and a status light.
@@ -232,17 +255,58 @@ pub fn row(ui: &mut Ui, name: &str, note: &str, dot: Color32, selected: bool) ->
     response
 }
 
-/// A step of a to-do list: a box that is ticked, half done or empty.
-pub fn goal(ui: &mut Ui, done: Option<bool>, text: &str) {
-    ui.horizontal(|ui| {
-        let (at, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
-        let (paint, color) = (ui.painter(), match done { Some(true) => GREEN, Some(false) => AMBER, None => MUTED });
-        paint.rect_stroke(at.shrink(1.5), 0, Stroke::new(1.3, color), eframe::egui::StrokeKind::Inside);
-        match done {
-            Some(true) => { paint.add(Shape::line(vec![at.min + vec2(4.0, 8.0), at.min + vec2(7.0, 11.5), at.min + vec2(13.0, 3.5)], Stroke::new(2.2, color))); }
-            Some(false) => { paint.rect_filled(at.shrink(5.0), 0, color); }
-            None => {}
-        }
-        ui.label(eframe::egui::RichText::new(text).size(13.5).color(SOFT));
-    });
+/// A heading with a quiet word at the other end of the line.
+pub fn heading_note(ui: &mut Ui, text: &str, note: &str) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 19.0), Sense::hover());
+    ui.painter().text(rect.left_center(), Align2::LEFT_CENTER, text, square(14.0), TEXT);
+    ui.painter().text(rect.right_center(), Align2::RIGHT_CENTER, note, FontId::proportional(12.0), MUTED);
+}
+
+/// A goal: its name, a bar and how many of its parts are there.
+pub fn progress(ui: &mut Ui, name: &str, (done, all): (usize, usize), now: bool) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 18.0), Sense::hover());
+    let paint = ui.painter();
+    let label = paint.text(rect.left_center(), Align2::LEFT_CENTER, name, FontId::proportional(13.5), if now { TEXT } else { SOFT });
+    if now {
+        let tag = Rect::from_center_size(pos2(label.right() + 27.0, rect.center().y), vec2(36.0, 13.0));
+        paint.rect_filled(tag, 1, PICKED[1]);
+        paint.text(tag.center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, "NOW", square(9.5), TEXT);
+    }
+    let bar = Rect::from_min_max(pos2(rect.left() + 132.0, rect.center().y - 4.0), pos2(rect.right() - 52.0, rect.center().y + 4.0));
+    paint.rect(bar, 0, rgb(6, 20, 40), Stroke::new(1.0, Color32::from_rgba_unmultiplied(104, 160, 222, 120)), egui::StrokeKind::Outside);
+    if done > 0 {
+        let part = bar.width() * done as f32 / all.max(1) as f32;
+        fade_down(paint, Rect::from_min_size(bar.min, vec2(part.max(3.0), bar.height())), GREEN, rgb(92, 164, 28));
+    }
+    paint.text(rect.right_center(), Align2::RIGHT_CENTER, format!("{done} / {all}"), FontId::proportional(12.5), if done > 0 { TEXT } else { MUTED });
+}
+
+/// A switch in a list: a box with a tick, a name and what it does.
+pub fn switch(ui: &mut Ui, name: &str, note: &str, on: bool) -> bool {
+    let (rect, response, light) = button(ui, name, vec2(ui.available_width(), 38.0), true);
+    let paint = ui.painter();
+    let shape = [rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom()];
+    let color = brighter(if on { PICKED } else { TEAL }, light);
+    bevel(paint, &shape, rect, color);
+    outline(paint, &shape, 1.0, color[0]);
+    let tick = Rect::from_center_size(rect.left_center() + vec2(20.0, 0.0), vec2(16.0, 16.0));
+    paint.rect(tick, 0, Color32::from_black_alpha(120), Stroke::new(1.3, if on { GREEN } else { MUTED }), egui::StrokeKind::Inside);
+    if on {
+        paint.add(Shape::line(vec![tick.min + vec2(4.0, 8.0), tick.min + vec2(7.0, 11.5), tick.min + vec2(13.0, 3.5)], Stroke::new(2.4, GREEN)));
+    }
+    shaded(paint, rect.left_center() + vec2(38.0, -6.5), Align2::LEFT_CENTER, name, square(13.5), TEXT);
+    paint.text(rect.left_center() + vec2(38.0, 9.0), Align2::LEFT_CENTER, note, FontId::proportional(11.5), SOFT);
+    response.clicked()
+}
+
+/// A plain button of the given width.
+pub fn small_button(ui: &mut Ui, label: &str, width: f32, enabled: bool, color: Paint) -> bool {
+    let (rect, response, light) = button(ui, label, vec2(width, 28.0), enabled);
+    let paint = ui.painter();
+    let shape = [rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom()];
+    let color = if enabled { brighter(color, light) } else { OFF };
+    bevel(paint, &shape, rect, color);
+    outline(paint, &shape, 1.0, color[0]);
+    shaded(paint, rect.center() + vec2(0.0, 1.0), Align2::CENTER_CENTER, label, square(13.0), if enabled { TEXT } else { MUTED });
+    response.clicked()
 }

@@ -1,0 +1,24 @@
+{
+ "about": "Numbers shared by every power. Edit to mod. confidence as in docs/numbers.md.",
+ "era": "live game, October 2026, characters of level 2-9",
+ "spread": {"value": 0.05, "confidence": "measured", "source": "88-96 around 91 for one ability; larger swings were the target split below"},
+ "crit_chance": {"value": 0.035, "confidence": "measured", "source": "low levels; 5% at level 30 in one session"},
+ "crit_multiplier": {"value": 1.26, "confidence": "measured", "source": "recordings"},
+ "full_damage_targets": {"value": 2, "confidence": "measured", "source": "3 to 8 targets share the damage of 2 (Detonate, Frost Slam)"},
+ "power_per_second": {"value": 0.04, "confidence": "measured", "source": "share of maximum, in combat; 0.05 at other times"},
+ "health_per_second": {"value": 0.025, "confidence": "measured", "source": "share of maximum, out of combat; 0.05 was seen too"},
+ "health_per_second_in_combat": {"value": 0.0033, "confidence": "measured", "source": "+2 each half second of 1231"},
+ "combat_seconds": {"value": 6, "confidence": "estimate", "source": "how long after a hit you count as in combat"},
+ "supercharge_gain": {"value": {"up_to_100_power": 37, "more": 41}, "confidence": "measured", "source": "per damaging cast, of 10000"},
+ "weapon_reference_level": {"value": 5, "confidence": "estimate", "source": "damage below grows with Might from this level"},
+ "weapon_hits": {
+  "confidence": "measured", "source": "median damage and supercharge gain, levels 2-9, against ordinary enemies",
+  "519868": {"name": "Ranged Attack 1", "damage": 20, "supercharge": 8},
+  "519900": {"name": "Ranged Attack 2", "damage": 28, "supercharge": 12},
+  "519884": {"name": "Ranged Attack 3", "damage": 42, "supercharge": 20},
+  "2259840": {"name": "Charged Blast", "damage": 50, "supercharge": 25},
+  "242259": {"name": "Melee 1", "damage": 22, "supercharge": 8},
+  "242278": {"name": "Melee 2", "damage": 28, "supercharge": 12},
+  "242297": {"name": "Melee 3", "damage": 66, "supercharge": 29}
+ }
+}

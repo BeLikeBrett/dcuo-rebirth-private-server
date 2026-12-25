@@ -1,0 +1,140 @@
+{
+ "about": "XP and cash per mission. A main story mission pays exactly the XP cost of its own level, split over its objectives. confidence: measured, wiki, unknown. Cash is not paid out yet: the wallet message is not decoded.",
+ "era": "live game, October 2026 (XP); dcuo-wiki, October 2026 (cash)",
+ "missions": [
+  {
+   "mission": "Gorillas By The Sea",
+   "arc": "Survival of the Fittest",
+   "mentor": "Superman",
+   "level": 5,
+   "xp_objectives": [
+    {
+     "value": 1916,
+     "confidence": "measured",
+     "source": "recording"
+    }
+   ],
+   "xp_completion": {
+    "value": 1917,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "cash": {
+    "value": 38,
+    "confidence": "wiki",
+    "source": "dcuo-wiki"
+   },
+   "items": [
+    "Biomesh Assault Talons"
+   ]
+  },
+  {
+   "mission": "Gorilla Warfare",
+   "arc": "Survival of the Fittest",
+   "mentor": "Superman",
+   "level": 5,
+   "xp_objectives": [
+    {
+     "value": 1916,
+     "confidence": "measured",
+     "source": "recording"
+    }
+   ],
+   "xp_completion": {
+    "value": 1917,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "cash": {
+    "value": 38,
+    "confidence": "wiki",
+    "source": "dcuo-wiki"
+   },
+   "items": [
+    "5x Soder Cola Extreme"
+   ]
+  },
+  {
+   "mission": "He Wants a Devolution",
+   "arc": "Survival of the Fittest",
+   "mentor": "Superman",
+   "level": 6,
+   "xp_objectives": [
+    {
+     "value": 933,
+     "confidence": "measured",
+     "source": "recording"
+    },
+    {
+     "value": 933,
+     "confidence": "measured",
+     "source": "recording"
+    },
+    {
+     "value": 933,
+     "confidence": "measured",
+     "source": "recording"
+    },
+    {
+     "value": 933,
+     "confidence": "measured",
+     "source": "recording"
+    }
+   ],
+   "xp_completion": {
+    "value": 935,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "cash": {
+    "value": 42,
+    "confidence": "wiki",
+    "source": "dcuo-wiki"
+   },
+   "items": [
+    "Mission Reward Box"
+   ]
+  },
+  {
+   "mission": "The Hunt for Grodd",
+   "arc": "Survival of the Fittest",
+   "mentor": "Superman",
+   "level": 7,
+   "xp_objectives": [],
+   "xp_completion": {
+    "value": 5500,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "cash": {
+    "value": null,
+    "confidence": "unknown",
+    "source": ""
+   },
+   "items": [],
+   "instance": "PLAYROOMS/MPYR0208/MPYR0208",
+   "instance_step": "last"
+  },
+  {
+   "mission": "No More Monkey Business",
+   "arc": "Survival of the Fittest",
+   "mentor": "Superman",
+   "level": 8,
+   "xp_objectives": [],
+   "xp_completion": {
+    "value": 5894,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "cash": {
+    "value": 9,
+    "confidence": "wiki",
+    "source": "dcuo-wiki"
+   },
+   "items": [
+    "1x XP-Plus Booster Box",
+    "1x Source Mark"
+   ]
+  }
+ ]
+}

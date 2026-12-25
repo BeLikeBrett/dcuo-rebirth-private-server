@@ -36,6 +36,8 @@ SCHEMAS = {
         **{i: 'string' for i in (*range(24, 51), 67)},
         **{i: 'vector' for i in range(51, 56)},
         **{i: 'map' for i in range(56, 60)}},
+    # Constructor 141095b60: the last ten fields of interface 5 on their own.
+    6: {0: 'u32', 1: 'string', 2: 'u8', 3: 'u8', 4: 'i32', 5: 'i32', 6: 'u32', 7: 'u32', 8: 'u32', 9: 'string'},
     8: {0: 'i32', 1: 'i32', 2: 'i32',
         **{i: 'fixed_u64' for i in range(3, 7)}},
     11: {**{i: 'raw_u16' for i in range(9)}, 9: 'vector',

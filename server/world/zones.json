@@ -11,7 +11,6 @@
   "map": "PLAYROOMS/MPYR0208/MPYR0208",
   "interest_peer": "64.37.173.73:17940",
   "world_env": {
-   "DCUO_LOCAL_CLOCK": "1",
    "DCUO_INSTANCE_SCRIPT": "instance-mpyr0208.json"
   }
  },
@@ -19,9 +18,6 @@
   "capture": "city.dcuorec.gz",
   "game_peer": "64.37.172.79:15336",
   "map": "METROPOLIS/MMET101/MMET101",
-  "interest_peer": "64.37.173.75:15066",
-  "world_env": {
-   "DCUO_LOCAL_CLOCK": "1"
-  }
+  "interest_peer": "64.37.173.75:15066"
  }
 ]

@@ -1,0 +1,9 @@
+[package]
+name = "look"
+description = "The look of DC Universe Online's windows, shared by the launcher and the in-game menu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+egui = "0.38"

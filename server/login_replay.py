@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import paths  # noqa: E402
 
+import client_version  # noqa: E402
 import dccrypt  # noqa: E402
 import pcap     # noqa: E402
 import recording  # noqa: E402
@@ -336,6 +337,7 @@ class Server(asyncio.DatagramProtocol):
         if plain is None:
             log(f"C>S {len(cipher)} bytes, bad padding after decrypt")
             return
+        plain = client_version.incoming(plain)
         kind = plain[:4]
         log(f"C>S {name_of(kind)} len={len(plain)}")
         if kind == bytes.fromhex("10360001") and len(plain) > 10:
@@ -423,6 +425,10 @@ class Server(asyncio.DatagramProtocol):
             conn.frame_anchor = (frame, time.monotonic(), r[at])
         source = " generated" if generated or r[:4] in messages.BUILDERS else ""
         log(f"S>C {name_of(r[:4])} len={len(r)}{source}")
+        r = client_version.outgoing(r)
+        if r is None:
+            log("    left out: this version of the game reads it differently")
+            return
         conn.send(dccrypt.encrypt(pad(r)))
 
     def localise(self, conn, reply):

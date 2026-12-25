@@ -3,26 +3,32 @@
 140e166a0's ExperienceData branch reads level at +4c, total XP at +6c,
 level-floor XP at +74 and next-level XP at +7c. Constructor14109a6f0
 uses fixed-u16 property0 and compact-unsigned properties4/5/6.
-Level thresholds are retail for levels 2-4 (500, 1833, 4000 total XP,
-live-fulltutorial-20261013a: floor/next fields at each level-up). Those three
-points fit threshold(L) = floor(500(L-1) + 2500(L-1)(L-2)/6) exactly, i.e. each
-level costs 833.33 more than the last; levels 5-30 use that formula as an
-extrapolation and are NOT yet observed.
+Level thresholds come from data/level-numbers.json: recorded for levels 1-10,
+estimated above that (docs/numbers.md).
 """
 import struct
+import functools
+import json
 import kcodec
+import paths
 
 INTERFACE = 24
 MAX_LEVEL = 30
-OBSERVED_THRESHOLDS = {1: 0, 2: 500, 3: 1833, 4: 4000}
+
+
+@functools.cache
+def level_numbers():
+    """Per-level player numbers (value, confidence and source each); index 0 is level 1."""
+    with open(paths.data('data/level-numbers.json')) as handle:
+        return json.load(handle)
 
 
 def threshold(level):
     """Total XP at which `level` begins."""
     if type(level) is not int or not 1 <= level <= MAX_LEVEL + 1:
         raise ValueError('invalid level')
-    n = level - 1
-    return (500 * n * 6 + 2500 * n * (n - 1)) // 6
+    numbers = level_numbers()
+    return (numbers['levels'][level - 1]['xp_total'] if level <= MAX_LEVEL else numbers['xp_after_30'])['value']
 
 
 def level_for_xp(xp):

@@ -1,0 +1,817 @@
+{
+ "about": "Fire abilities. hit/tick = share of Might per target; heals and shield = share of maximum health. Change numbers here; the client shows its own cost and cooldown.",
+ "era": "live game, October 2026",
+ "burning_seconds": {
+  "value": 6,
+  "confidence": "estimate"
+ },
+ "abilities": [
+  {
+   "id": 707420,
+   "name": "Detonate",
+   "level": 1,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "explosion around the target",
+   "cost": 100,
+   "supercharge": 0,
+   "cooldown_ms": 500,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.174,
+   "radius": 6,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_DETONATE_MUZZLE",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_EXPLOSION_MEDIUM"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 475657,
+   "name": "Flashpoint",
+   "level": 3,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "blast around you that knocks down",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 3000,
+   "cast_ms": 0,
+   "range": 5.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "hit": 0.322,
+   "radius": 5.0,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FLASHPOINT_AOE_PUSH_OUT01",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 1811860,
+   "name": "Overheat",
+   "level": 5,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "burning aura on the target",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 12000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "tick": 0.023,
+   "ticks": 14,
+   "radius": 5,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_DETONATE_MUZZLE",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 713454,
+   "name": "Immolation",
+   "level": 7,
+   "roles": [
+    "tank"
+   ],
+   "does": "shield; attackers catch fire",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 18000,
+   "cast_ms": 0,
+   "range": 5.0,
+   "shape": "self",
+   "max_targets": 1,
+   "shield": 0.33,
+   "seconds": 8,
+   "attacker_tick": 0.03,
+   "ticks": 6,
+   "burns": 1,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_POWERSET_IMMOLATION",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 710943,
+   "name": "Mass Detonation",
+   "level": 9,
+   "roles": [
+    "damage"
+   ],
+   "does": "big explosion around the target",
+   "cost": 400,
+   "supercharge": 0,
+   "cooldown_ms": 1100,
+   "cast_ms": 1900,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.43,
+   "radius": 6,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_LEFT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 543771,
+   "name": "Reignition",
+   "level": 11,
+   "roles": [
+    "tank"
+   ],
+   "does": "pillar of flame: heals you, knocks down and burns",
+   "cost": 0,
+   "supercharge": 5000,
+   "cooldown_ms": 30000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "hit": 0.3,
+   "tick": 0.03,
+   "ticks": 6,
+   "radius": 8,
+   "heal": 0.4,
+   "burns": 1,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FLASHPOINT_AOE_PUSH_OUT01",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 5028441,
+   "name": "Engulf",
+   "level": 12,
+   "roles": [
+    "tank"
+   ],
+   "does": "explosion that pulls the targets to you",
+   "cost": 100,
+   "supercharge": 0,
+   "cooldown_ms": 500,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.07,
+   "tick": 0.01,
+   "ticks": 6,
+   "radius": 6,
+   "burns": 1,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_HAND_LEFT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_EXPLOSION_MEDIUM"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 857098,
+   "name": "Stoke Flames",
+   "level": 13,
+   "roles": [
+    "tank"
+   ],
+   "does": "heals you over time and burns nearby enemies",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 12000,
+   "cast_ms": 0,
+   "range": 13.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "tick": 0.013,
+   "ticks": 6,
+   "heal_tick": 0.03,
+   "heal_ticks": 6,
+   "burns": 1,
+   "radius": 13.0,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_POWERSET_STOKE_FLAME",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_ON_FIRE_DOT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 475731,
+   "name": "Backdraft",
+   "level": 14,
+   "roles": [
+    "tank"
+   ],
+   "does": "pulls enemies in and heals you",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 3000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "hit": 0.16,
+   "heal": 0.08,
+   "heal_burning": 0.04,
+   "burning_bonus": 0.5,
+   "radius": 8.0,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_POWERSET_BACKDRAFT_AOE",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 661179,
+   "name": "Fireburst",
+   "level": 15,
+   "roles": [
+    "damage"
+   ],
+   "does": "stream of fire in front of you",
+   "cost": 400,
+   "supercharge": 0,
+   "cooldown_ms": 4000,
+   "cast_ms": 1900,
+   "range": 13.0,
+   "shape": "cone",
+   "max_targets": 8,
+   "hit": 0.45,
+   "burning_bonus": 0.5,
+   "radius": 13.0,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_FIREBURST",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate, same cost tier",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 475542,
+   "name": "Fireball",
+   "level": 16,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "fireball that sets one target on fire",
+   "cost": 100,
+   "supercharge": 0,
+   "cooldown_ms": 500,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target",
+   "max_targets": 1,
+   "hit": 0.09,
+   "tick": 0.01,
+   "ticks": 6,
+   "burns": 1,
+   "effects": {
+    "caster": "",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate, same cost tier",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 543807,
+   "name": "Fireball Barrage",
+   "level": 17,
+   "roles": [
+    "damage"
+   ],
+   "does": "volley of fireballs",
+   "cost": 0,
+   "supercharge": 5000,
+   "cooldown_ms": 30000,
+   "cast_ms": 1250,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 1.0,
+   "radius": 6,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_FIREBALL_BARRAGE_LEFT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 475914,
+   "name": "Meteor Strike",
+   "level": 18,
+   "roles": [
+    "damage"
+   ],
+   "does": "meteor that builds supercharge",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 6000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.04,
+   "tick": 0.01,
+   "ticks": 6,
+   "radius": 6,
+   "burns": 1,
+   "supercharge_gain": 500,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_LEFT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_FIREBALL_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 856203,
+   "name": "Burning Determination",
+   "level": 19,
+   "roles": [
+    "tank"
+   ],
+   "does": "heals you, and again when you are hit",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 18000,
+   "cast_ms": 0,
+   "range": 10.0,
+   "shape": "self",
+   "max_targets": 1,
+   "heal": 0.12,
+   "ward_heal": 0.03,
+   "ward_hits": 10,
+   "seconds": 12,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_SELF_BUFF_INSTANT",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 713483,
+   "name": "Fiery Weapon",
+   "level": 20,
+   "roles": [
+    "damage"
+   ],
+   "does": "your weapon hits harder",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 12000,
+   "cast_ms": 0,
+   "range": 10.0,
+   "shape": "self",
+   "max_targets": 1,
+   "weapon_bonus": 0.35,
+   "seconds": 12,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_LIGHT_IMPACT",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 714706,
+   "name": "Inferno",
+   "level": 21,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "field of flames at the target",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 12000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "tick": 0.03,
+   "ticks": 11,
+   "radius": 6,
+   "burns": 1,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_SELF_BUFF_INSTANT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_ON_FIRE_DOT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 658118,
+   "name": "Absorb Heat",
+   "level": 22,
+   "roles": [
+    "tank"
+   ],
+   "does": "drains heat from the target and heals you",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 3000,
+   "cast_ms": 3000,
+   "range": 25.0,
+   "shape": "target",
+   "max_targets": 1,
+   "tick": 0.1,
+   "ticks": 3,
+   "heal_tick": 0.05,
+   "heal_ticks": 3,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_POWERSET_ABSORB_HEAT_BEAM",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_POWERSET_ABSORB_HEAT_NPC_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 543862,
+   "name": "Eternal Flame",
+   "level": 23,
+   "roles": [
+    "tank"
+   ],
+   "does": "heals you each time you are hit",
+   "cost": 0,
+   "supercharge": 5000,
+   "cooldown_ms": 60000,
+   "cast_ms": 0,
+   "range": 10.0,
+   "shape": "self",
+   "max_targets": 1,
+   "ward_heal": 0.08,
+   "ward_hits": 12,
+   "seconds": 12,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_ETERNAL_FLAME01",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 855172,
+   "name": "Snuff Out",
+   "level": 24,
+   "roles": [
+    "damage"
+   ],
+   "does": "finisher, double damage under 35% health",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 4400,
+   "cast_ms": 1600,
+   "range": 25.0,
+   "shape": "target",
+   "max_targets": 1,
+   "hit": 0.56,
+   "execute": 2,
+   "effects": {
+    "caster": "",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_HEAVY_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 707625,
+   "name": "Wildfire",
+   "level": 25,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "eruption around the target",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 3000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.3,
+   "radius": 6,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_LEFT",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_FIERY_EXPLOSION"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate, same cost tier",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 476006,
+   "name": "Burnout",
+   "level": 26,
+   "roles": [
+    "tank"
+   ],
+   "does": "heals you and frees you from control effects",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 18000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "self",
+   "max_targets": 1,
+   "heal": 0.25,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_AOE_SELFHEAL01",
+    "target": ""
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 474555,
+   "name": "Enflame",
+   "level": 27,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "burst of flames, then a burning aura",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 12000,
+   "cast_ms": 0,
+   "range": 5.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "hit": 0.16,
+   "tick": 0.03,
+   "ticks": 6,
+   "burns": 1,
+   "radius": 5.0,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_ENFLAME01",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_LIGHT_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "client",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 1803235,
+   "name": "Meteor",
+   "level": 28,
+   "roles": [
+    "damage",
+    "tank"
+   ],
+   "does": "meteor that explodes and burns",
+   "cost": 300,
+   "supercharge": 0,
+   "cooldown_ms": 6000,
+   "cast_ms": 250,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.45,
+   "tick": 0.03,
+   "ticks": 6,
+   "radius": 6,
+   "burns": 1,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_BOTH",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_LIGHT_IMPACT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 535348,
+   "name": "Flame Cascade",
+   "level": 29,
+   "roles": [
+    "damage"
+   ],
+   "does": "barrage at the target and its neighbours",
+   "cost": 150,
+   "supercharge": 0,
+   "cooldown_ms": 0,
+   "cast_ms": 1000,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.24,
+   "radius": 6,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_FLAME_CASCADE",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_EXPLOSION_MEDIUM"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 476043,
+   "name": "Volcanic Calamity",
+   "level": 30,
+   "roles": [
+    "damage"
+   ],
+   "does": "ring of volcanic fire",
+   "cost": 0,
+   "supercharge": 10000,
+   "cooldown_ms": 30000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "self_area",
+   "max_targets": 8,
+   "tick": 0.2,
+   "ticks": 10,
+   "radius": 10,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_CHARGEUP_BOTH",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_ON_FIRE_DOT"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "estimate",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  },
+  {
+   "id": 858445,
+   "name": "Spontaneous Combustion",
+   "level": 30,
+   "roles": [
+    "damage"
+   ],
+   "does": "explosion around the target",
+   "cost": 200,
+   "supercharge": 0,
+   "cooldown_ms": 6000,
+   "cast_ms": 0,
+   "range": 25.0,
+   "shape": "target_area",
+   "max_targets": 8,
+   "hit": 0.33,
+   "radius": 6,
+   "burning_bonus": 0.5,
+   "effects": {
+    "caster": "DCFXPOWFIR_GENERIC_01.FIRE_IMMOLATION",
+    "target": "DCFXPOWFIR_GENERIC_01.FIRE_FIERY_EXPLOSION"
+   },
+   "confidence": {
+    "level": "wiki",
+    "cost, supercharge, cooldown_ms, cast_ms, range, effects": "client",
+    "damage": "measured, few casts",
+    "radius": "estimate",
+    "split of hit and ticks, heals, shield, seconds, burning_bonus": "estimate"
+   }
+  }
+ ]
+}

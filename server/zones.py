@@ -89,6 +89,7 @@ class Director:
         self.host, self.log = host, log
         self.store = store
         self.spawn_overrides = {}
+        self.left_out = set()
         self.tutorial_map, self.skip_map = tutorial_map, skip_map
         self.owned_character = False
         self.areas, self.names = [], {}
@@ -317,6 +318,7 @@ class Director:
             self.log('    rejected malformed/non-finite player movement')
             return []
         conn.location = location
+        conn.input_tick = state.u32_9c          # the client's idea of the zone's clock
         self.store.save(location)
         # Never send the captured player's state/queue/combat bucket in reply
         # to this player's movement. Other request handlers own those replies.
@@ -331,6 +333,7 @@ class Director:
             if generated and reply[:4] in (bytes.fromhex('100e0019'), bytes.fromhex('100e00f5'),bytes.fromhex('100e0221'),
                                            bytes.fromhex('100e009f'), bytes.fromhex('100e0212'),   # tutorial guidance
                                            bytes.fromhex('100e01d4'),                              # door updates
+                                           *(bytes.fromhex(h) for h in ('100e00e6', '100e00fd', '100e00fe', '100e01f7', '100e0111', '100e00da', '100e00dc')),   # holding interact, names, factions (holds.py)
                                            bytes.fromhex('100e0073'), bytes.fromhex('100e00d0'),   # inspect, appearance items
                                            *(bytes.fromhex(h) for h in ('102a0004', '102a0023', '102a0027', '102a002a'))):  # On Duty catalogue
                 return reply
@@ -358,6 +361,10 @@ class Director:
                     return reply  # authored updates for this local avatar
                 return None  # no harvested player component updates
             if reply[:4] not in owned_character.CONTENT_REPLIES:
+                # Said once per kind: a message of our own that ends up here is a bug that shows nowhere else.
+                if (left_out := (reply[:4], generated)) not in self.left_out:
+                    self.left_out.add(left_out)
+                    self.log(f'    left out {reply[:4].hex()} (' + ('ours or ' if generated else '') + 'from the recording)')
                 return None
         if reply[:4] == codec.BEGIN:
             return dataclasses.replace(conn.area.begin, transform_e0=dataclasses.replace(

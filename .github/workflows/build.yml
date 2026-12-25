@@ -7,7 +7,26 @@ on:
 permissions:
   contents: read
 jobs:
+  # Goes into both downloads: the game is a Windows program on Linux too.
+  ingame:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+      - run: cargo build --release --locked -p ingame --target x86_64-pc-windows-gnu
+      - name: Check what it needs and offers
+        run: |
+          x86_64-w64-mingw32-objdump -p target/x86_64-pc-windows-gnu/release/ingame.dll > about.txt
+          if grep -iE 'DLL Name: lib(gcc|winpthread|stdc)' about.txt; then exit 1; fi
+          for name in XInputGetState XInputSetState XInputGetCapabilities; do grep -q "$name" about.txt; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ingame
+          path: target/x86_64-pc-windows-gnu/release/ingame.dll
+          if-no-files-found: error
   build:
+    needs: ingame
     strategy:
       matrix:
         include:
@@ -16,9 +35,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo test --release --locked
-      - run: cargo build --release --locked
+      - run: cargo test --release --locked --workspace --exclude ingame
+      - run: cargo build --release --locked -p dcuo-rebirth
       - name: Record real traffic with the Windows packet monitor
         if: matrix.name == 'windows'
         shell: pwsh
@@ -26,8 +47,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: false
-      - name: Collect the program, the server and its Python
+      - uses: actions/download-artifact@v4
+        with:
+          name: ingame
+          path: ingame
+      - name: Collect the program, the in-game layer, the server and its Python
         shell: bash
+        env:
+          INGAME: ingame/ingame.dll
         run: ./bundle.sh out && tar cf out.tar out
       - uses: actions/upload-artifact@v4
         with:
@@ -44,6 +71,8 @@ jobs:
         with:
           sparse-checkout: notes
       - uses: actions/download-artifact@v4
+        with:
+          pattern: dcuo-rebirth-*
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

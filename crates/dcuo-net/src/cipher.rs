@@ -14,12 +14,20 @@ impl Cipher {
         Self(Aes256::new(GenericArray::from_slice(key)))
     }
 
-    /// Finds the key in the bytes of a game executable.
+    /// Finds the key in the bytes of a game executable: the only 32-character word right beside its label.
+    /// Versions of the game differ in which side of the label it is on.
     pub fn from_game(exe: &[u8]) -> Option<Self> {
-        let at = exe.windows(ANCHOR.len()).position(|w| w == ANCHOR)? + ANCHOR.len();
-        let start = at + exe.get(at..at + 16)?.iter().position(|&b| b != 0)?;
-        let key: &[u8; 32] = exe.get(start..start + 32)?.try_into().ok()?;
-        key.iter().all(u8::is_ascii_graphic).then(|| Self::new(key))
+        let at = exe.windows(ANCHOR.len()).position(|w| w == ANCHOR)?;
+        let end = at + ANCHOR.len();
+        let sides = [&exe[at.saturating_sub(96)..at], &exe[end..exe.len().min(end + 96)]];
+        let mut found: Option<&[u8; 32]> = None;
+        for word in sides.iter().flat_map(|side| side.split(|&b| b == 0)) {
+            let Ok(word) = <&[u8; 32]>::try_from(word) else { continue };
+            if word.iter().all(u8::is_ascii_graphic) && found.replace(word).is_some_and(|other| other != word) {
+                return None;
+            }
+        }
+        found.map(Self::new)
     }
 
     /// Decrypts one message and removes its padding (zeros, then a count byte).
@@ -65,5 +73,7 @@ mod tests {
         }
         assert!(cipher.open(&[1; 15]).is_none());
         assert!(Cipher::from_game(b"nothing here").is_none());
+        let before = [&b"junk\0"[..], key, b"\0\0\0", ANCHOR, b"\0more"].concat();
+        assert_eq!(Cipher::from_game(&before).unwrap().seal(b"hi"), cipher.seal(b"hi"));
     }
 }

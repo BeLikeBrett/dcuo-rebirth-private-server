@@ -21,6 +21,9 @@ pub struct Settings {
     pub player_key: String,
     /// Let other computers at home join the server on this one.
     pub lan: bool,
+    pub full_screen: bool,
+    /// Ask GitHub for a newer version when the app opens.
+    pub updates: bool,
 }
 
 impl Default for Settings {
@@ -31,6 +34,8 @@ impl Default for Settings {
             game: None,
             player_key: new_key(),
             lan: false,
+            full_screen: false,
+            updates: true,
         }
     }
 }

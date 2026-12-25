@@ -11,22 +11,29 @@ use crate::locate::exe;
 use crate::locate::{libraries, steam_roots};
 
 const APP_ID: &str = "24200";
-/// Fingerprint of the patch the private server has been tested with.
-const SUPPORTED: &str = "a5a14396497bd05336e0";
+/// Fingerprints of the patches the private server has been tested with: October 1 and December 1, 2026.
+const SUPPORTED: [&str; 2] = ["a5a14396497bd05336e0", "5138121473841e2edd43"];
+
+/// Where a server on this computer takes commands from the in-game developer menu.
+const MENU: &str = "127.0.0.1:20790";
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Build {
     Supported,
+    /// Not tested with the server, but its messages have the numbers we know.
     Other,
+    /// A patch with new message numbers: neither the server nor the recorder can deal with it yet.
+    Unknown,
 }
 
 pub fn build(game: &Path) -> io::Result<Build> {
-    Ok(if is_tested(&fs::read(exe(game))?) { Build::Supported } else { Build::Other })
+    let exe = fs::read(exe(game))?;
+    Ok(if is_tested(&exe) { Build::Supported } else if crate::clean::Numbering::of(&exe).is_some() { Build::Other } else { Build::Unknown })
 }
 
 pub fn is_tested(exe: &[u8]) -> bool {
     let hex: String = Sha256::digest(exe).iter().map(|b| format!("{b:02x}")).collect();
-    hex.starts_with(SUPPORTED)
+    SUPPORTED.iter().any(|s| hex.starts_with(s))
 }
 
 pub struct Launch<'a> {
@@ -51,8 +58,11 @@ impl Launch<'_> {
     }
 
     pub fn start(&self) -> io::Result<Child> {
-        let exe = exe(self.game);
+        let exe = crate::play::prepare(&exe(self.game))?;
         let mut command = self.command(&exe)?;
+        if matches!(self.host, "127.0.0.1" | "localhost") {
+            command.env("DCUO_MENU", MENU);
+        }
         command.args(self.args())
             .current_dir(exe.parent().unwrap_or(self.game))
             .env("SteamAppId", APP_ID)
@@ -81,7 +91,9 @@ impl Launch<'_> {
             .env("STEAM_COMPAT_CLIENT_INSTALL_PATH", steam)
             .env("STEAM_COMPAT_DATA_PATH", prefix)
             // Lets PlayStation controllers show up as the Xbox type the game understands.
-            .env("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2");
+            .env("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2")
+            // Wine has its own controller library and has to be told to use the one beside the game (see play.rs).
+            .env("WINEDLLOVERRIDES", std::env::var("WINEDLLOVERRIDES").into_iter().chain(["xinput1_3=n,b".into()]).collect::<Vec<String>>().join(";"));
         Ok(command)
     }
 }

@@ -14,7 +14,7 @@ const KEPT_LINES: usize = 400;
 
 /// Areas the server knows, with the names `serve.py place` takes.
 pub const PLACES: [(&str, &str); 4] =
-    [("ship", "Brainiac's ship"), ("safehouse", "Little Bohemia police station"), ("lab", "Grodd's Lab"), ("metropolis", "Metropolis")];
+    [("ship", "Brainiac's ship"), ("safehouse", "Little Bohemia police station"), ("lab", "Gorilla Grodd's Lab"), ("metropolis", "Metropolis")];
 
 #[derive(Clone, Deserialize, PartialEq, Debug)]
 pub struct Character {

@@ -1,6 +1,7 @@
 //! The Record screen: record the official game, remove everything private, and offer the file for sharing.
 use crate::capture::{self, Recording};
-use crate::theme::{self, *};
+use look as theme;
+use look::{self, *};
 use crate::{capfile, clean, game, locate};
 use dcuo_net::cipher::Cipher;
 use eframe::egui::{self, pos2, vec2, Rect, RichText, Sense, Ui, UiBuilder};
@@ -12,6 +13,7 @@ use std::time::{Duration, Instant};
 
 const SEND_PAGE: &str = "https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=recording.yml";
 const CHECKLIST: &str = "https://github.com/BeLikeBrett/dcuo-rebirth-private-server/blob/main/docs/CHECKLIST.md";
+const NEW_PATCH: &str = "This DCUO patch is newer than the app, so your info can't be wiped safely yet. Update the app first.";
 const NO_GAME: &str = "Can't find DCUO on this PC. The recorder needs your own install to read the recording.";
 
 pub struct Report {
@@ -40,7 +42,9 @@ enum Phase {
 pub fn clean_file(input: &Path, output: &Path) -> io::Result<Report> {
     let other = |e: &str| io::Error::other(e.to_owned());
     let exe = locate::find().and_then(|g| fs::read(locate::exe(&g)).ok()).ok_or_else(|| other(NO_GAME))?;
-    let mut cleaner = clean::Cleaner::new(Cipher::from_game(&exe).ok_or_else(|| other("Can't read this DCUO patch yet. Let us know on GitHub."))?);
+    // What is private is told by message numbers.
+    let numbering = clean::Numbering::of(&exe).ok_or_else(|| other(NEW_PATCH))?;
+    let mut cleaner = clean::Cleaner::new(Cipher::from_game(&exe).ok_or_else(|| other("Can't read this DCUO patch yet. Let us know on GitHub."))?, numbering);
     capfile::read(BufReader::new(File::open(input)?), |d| cleaner.packet(d))?;
     let cleaned = cleaner.finish();
     if cleaned.messages.is_empty() {
@@ -79,11 +83,13 @@ pub fn open(target: &std::ffi::OsStr) {
 pub struct Recorder {
     phase: Phase,
     message: Option<String>,
+    /// The big button, for a controller to start from.
+    pub main: Option<egui::Id>,
 }
 
 impl Recorder {
     pub fn new(ctx: &egui::Context) -> Self {
-        let mut recorder = Self { phase: Phase::Ready, message: None };
+        let mut recorder = Self { phase: Phase::Ready, message: None, main: None };
         // A recording left behind by a crash or power cut is finished now.
         if capture::raw_file().ok().and_then(|p| fs::metadata(p).ok()).is_some_and(|m| m.len() > 24) {
             recorder.clean(ctx);
@@ -95,6 +101,10 @@ impl Recorder {
         matches!(self.phase, Phase::Recording(..))
     }
 
+    pub fn is_busy(&self) -> bool {
+        matches!(self.phase, Phase::Recording(..) | Phase::Cleaning(_))
+    }
+
     /// The file stays, and is cleaned the next time the program opens.
     pub fn window_closing(&self) {
         if let Phase::Recording(r, _) = &self.phase {
@@ -104,8 +114,12 @@ impl Recorder {
 
     fn start(&mut self) {
         self.message = None;
-        if locate::find().is_none() {
+        let Some(exe) = locate::find().and_then(|g| fs::read(locate::exe(&g)).ok()) else {
             self.message = Some(NO_GAME.into());
+            return;
+        };
+        if clean::Numbering::of(&exe).is_none() {
+            self.message = Some(NEW_PATCH.into());
             return;
         }
         match Recording::start() {
@@ -225,7 +239,9 @@ impl Recorder {
             Phase::Cleaning(_) => ("Wiping...", PLAY),
             Phase::Done(_) => ("Send", PLAY),
         };
-        if theme::main_button(ui, label, !matches!(self.phase, Phase::Cleaning(_)), color).clicked() {
+        let button = theme::main_button(ui, label, !matches!(self.phase, Phase::Cleaning(_)), color);
+        self.main = button.sense.senses_click().then_some(button.id);
+        if button.clicked() {
             match &self.phase {
                 Phase::Ready => self.start(),
                 Phase::Recording(r, _) => r.ask_to_stop(),
@@ -245,30 +261,58 @@ impl Recorder {
     }
 }
 
-/// The project's to-do list in short. The full one is docs/CHECKLIST.md.
+/// Recorded and total boxes under one heading of docs/CHECKLIST.md.
+fn count(checklist: &str, heading: &str) -> (usize, usize) {
+    let section = checklist.lines().skip_while(|l| !(l.starts_with('#') && l.contains(heading))).skip(1).take_while(|l| !l.starts_with('#'));
+    section.filter(|l| l.starts_with("- [")).fold((0, 0), |(done, all), l| (done + l.starts_with("- [x]") as usize, all + 1))
+}
+
+/// The project's to-do list in short, counted from the full one.
 fn goals(ui: &mut Ui) {
-    ui.spacing_mut().item_spacing.y = 4.0;
-    theme::heading(ui, "Story, level 1 to 30");
-    for (done, text) in [
-        (Some(false), "Superman: Grodd, Metallo, Lex"),
-        (None, "Batman: Scarecrow, Joker, T.O. Morrow"),
-        (None, "Wonder Woman: Felix Faust, Circe"),
-        (None, "Lex Luthor: Power Girl, Steel, Superman"),
-        (None, "The Joker: Huntress, Batman, Robin"),
-        (None, "Circe: Doctor Fate, Wonder Woman"),
-        (None, "The arcs every hero or villain shares"),
-    ] {
-        theme::goal(ui, done, text);
-    }
-    ui.add_space(6.0);
-    theme::heading(ui, "Powers, one at a time");
-    theme::goal(ui, Some(false), "Fire: every ability, tank and DPS");
-    theme::goal(ui, None, "Then Ice, Gadgets, Mental, Nature, Sorcery");
-    ui.add_space(6.0);
-    theme::heading(ui, "Past 30");
-    theme::goal(ui, None, "Alerts, duos, raids, vendors, gear");
-    ui.add_space(4.0);
+    let list = include_str!("../../docs/CHECKLIST.md");
+    ui.spacing_mut().item_spacing.y = 3.0;
+    let mut group = |title: &str, unit: &str, rows: &[(&str, &str, bool)]| {
+        theme::heading_note(ui, title, unit);
+        for (name, heading, now) in rows {
+            theme::progress(ui, name, count(list, heading), *now);
+        }
+        ui.add_space(7.0);
+    };
+    group("Story, level 1 to 30", "missions recorded", &[
+        ("Superman", "Superman (", true),
+        ("Batman", "Batman (", false),
+        ("Wonder Woman", "Wonder Woman (", false),
+        ("Lex Luthor", "Lex Luthor (", false),
+        ("The Joker", "The Joker (", false),
+        ("Circe", "Circe (", false),
+        ("Every hero", "Story: every hero", false),
+        ("Every villain", "Story: every villain", false),
+    ]);
+    group("Powers", "abilities working", &[("Fire", "### Fire", true)]);
+    group("Later", "recorded", &[("Open world", "## Open world", false), ("Endgame", "## Endgame", false)]);
     if ui.button("Full Checklist").clicked() {
         open(CHECKLIST.as_ref());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn goals_are_counted_from_the_checklist() {
+        let list = "## Powers\n### Fire\n- [x] A\n- [ ] B\n\ntext\n- [ ] C\n### After Fire\n- [ ] Ice\n";
+        assert_eq!(count(list, "### Fire"), (1, 3));
+        assert_eq!(count(list, "After Fire"), (0, 1));
+        assert_eq!(count(list, "Nothing"), (0, 0));
+    }
+
+    #[test]
+    fn every_goal_has_a_section() {
+        let list = include_str!("../../docs/CHECKLIST.md");
+        for heading in ["Superman (", "Batman (", "Wonder Woman (", "Lex Luthor (", "The Joker (", "Circe (", "Story: every hero", "Story: every villain",
+                        "### Fire", "## Open world", "## Endgame"] {
+            assert!(count(list, heading).1 > 0, "{heading}");
+        }
     }
 }

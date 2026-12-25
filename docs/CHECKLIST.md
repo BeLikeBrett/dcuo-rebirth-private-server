@@ -27,14 +27,13 @@ Everyone starts here:
 **Level 5 · Survival of the Fittest**  
 Gorilla Grodd in Little Bohemia
 
-- [ ] Gorillas By The Sea
-- [ ] Gorilla Warfare
-- [ ] He Wants a Devolution
+- [x] Gorillas By The Sea
+- [x] Gorilla Warfare
+- [x] He Wants a Devolution
 - [x] The Hunt for Grodd
-- [ ] No More Monkey Business
-- [ ] Boardwalk Assault
-- [ ] Communication Breakdown
-
+- [x] No More Monkey Business
+- [x] Boardwalk Assault
+- [x] Communication Breakdown
 **Level 15 · Legacy of Krypton**  
 Metallo and Lex Luthor at S.T.A.R. Labs
 
@@ -194,8 +193,7 @@ Brainiac, and Queen Bee and the HIVE
 - [ ] Attack Brainiac!
 - [ ] Bee Aggressive
 - [ ] The Sting
-- [ ] That Stings!
-
+- [x] That Stings!
 **Level 10 to 12 · Hearts of Darkness**  
 Giganta and Wonder Girl
 
@@ -327,7 +325,7 @@ Bane
 **Level 9 to 11 · Beginning of the End**  
 The HIVE
 
-- [ ] Pest Control
+- [x] Pest Control
 - [ ] Buzz Kill
 - [ ] Stirring the HIVE
 - [ ] HIVE Busting

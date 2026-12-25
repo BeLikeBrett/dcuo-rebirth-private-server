@@ -508,7 +508,9 @@ class ZonePush:
                         hit = rage_state.receive_damage(self.store, damage, now,
                                                         minimum_health=1, details=True)
                         raw.append(combat_reports.with_applied_damage(report, hit.applied))
+                        import fire_state
                         import ice_state
+                        fire_state.struck(self.store, npc, now)
                         if ice_state.reflect(self.store, npc, tutorial_ship.AUTHORED_XP_PER_ACTOR, now):
                             self.log(f'    Reflection returned {ice_state.REFLECT_DAMAGE} to {npc.ordinal}')
         raw.extend(self._player_hit_reports(conn, frame))

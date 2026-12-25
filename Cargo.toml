@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["crates/dcuo-net", "app"]
+members = ["crates/dcuo-net", "crates/ingame", "crates/look", "app"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 

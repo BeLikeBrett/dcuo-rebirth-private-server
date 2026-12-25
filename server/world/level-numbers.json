@@ -1,0 +1,2171 @@
+{
+ "about": "Player numbers per level. confidence: measured, wiki, estimate. Edit a value here to mod it; `starter` (character with starter equipment) is what the server uses for the pools and Might.",
+ "era": "live game, October-December 2026 (after the 2017 stats revamp)",
+ "xp_after_30": {
+  "value": 352890,
+  "confidence": "estimate",
+  "source": "only fills the bar at level 30"
+ },
+ "levels": [
+  {
+   "level": 1,
+   "xp_total": {
+    "value": 0,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 0,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 400,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 200,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 160,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 100,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 80,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 50,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 80,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 200,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1220,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 610,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 518,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 2,
+   "xp_total": {
+    "value": 500,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 0,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 405,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 202,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 162,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 101,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 81,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 50,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 81,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 202,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1225,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 612,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 520,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 3,
+   "xp_total": {
+    "value": 1833,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 1,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 411,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 205,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 164,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 102,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 82,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 51,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 82,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 205,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1231,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 615,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 522,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 4,
+   "xp_total": {
+    "value": 4000,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 1,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 417,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 208,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 166,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 104,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 83,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 52,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 83,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 208,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1237,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 618,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 524,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 5,
+   "xp_total": {
+    "value": 7000,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 2,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 422,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 211,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 169,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 105,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 84,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 52,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 84,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 211,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1242,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 621,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 527,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 6,
+   "xp_total": {
+    "value": 10833,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 2,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 428,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 214,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 171,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 107,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 85,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 53,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 85,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 214,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1248,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 624,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 529,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 7,
+   "xp_total": {
+    "value": 15500,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 3,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 434,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 217,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 174,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 108,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 87,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 54,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 87,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 217,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1254,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 627,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 532,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 8,
+   "xp_total": {
+    "value": 21000,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 3,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 440,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 220,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 176,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 110,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 88,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 55,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 88,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 220,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1260,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 630,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 534,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 9,
+   "xp_total": {
+    "value": 26894,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 4,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 447,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 223,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 178,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 111,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 89,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 55,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 89,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 223,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1267,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 633,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 536,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 10,
+   "xp_total": {
+    "value": 33564,
+    "confidence": "measured",
+    "source": "recording"
+   },
+   "skill_points": {
+    "value": 4,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 453,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 226,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 181,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 113,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 90,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 56,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 90,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 226,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1273,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 636,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 539,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 11,
+   "xp_total": {
+    "value": 41010,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 5,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 459,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 229,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 183,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 115,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 92,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 57,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 92,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 229,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1279,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 639,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 541,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 12,
+   "xp_total": {
+    "value": 49232,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 5,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 466,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 233,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 186,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 116,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 93,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 58,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 93,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 233,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1286,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 643,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 544,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 13,
+   "xp_total": {
+    "value": 58230,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 6,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 472,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 236,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 189,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 118,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 94,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 59,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 94,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 236,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1292,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 646,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 547,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 14,
+   "xp_total": {
+    "value": 68004,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 6,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 479,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 239,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 191,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 119,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 95,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 60,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 95,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 239,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1299,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 649,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 549,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 15,
+   "xp_total": {
+    "value": 78554,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 7,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 486,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 243,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 194,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 121,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 97,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 60,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 97,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 243,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1306,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 653,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 552,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 16,
+   "xp_total": {
+    "value": 89880,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 7,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 492,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 246,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 197,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 123,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 98,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 61,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 98,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 246,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1312,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 656,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 555,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 17,
+   "xp_total": {
+    "value": 101982,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 8,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 499,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 249,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 199,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 125,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 100,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 62,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 100,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 249,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1319,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 659,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 557,
+     "confidence": "measured",
+     "source": "census"
+    }
+   }
+  },
+  {
+   "level": 18,
+   "xp_total": {
+    "value": 114860,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 8,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 506,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 253,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 202,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 126,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 101,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 63,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 101,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 253,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1326,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 663,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 560,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 19,
+   "xp_total": {
+    "value": 128514,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 9,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 513,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 256,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 205,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 128,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 102,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 64,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 102,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 256,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1333,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 666,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 563,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 20,
+   "xp_total": {
+    "value": 142944,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 9,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 521,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 260,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 208,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 130,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 104,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 65,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 104,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 260,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1341,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 670,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 566,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 21,
+   "xp_total": {
+    "value": 158150,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 10,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 528,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 264,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 211,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 132,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 105,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 66,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 105,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 264,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1348,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 674,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 569,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 22,
+   "xp_total": {
+    "value": 174132,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 10,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 535,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 267,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 214,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 134,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 107,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 67,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 107,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 267,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1355,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 677,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 572,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 23,
+   "xp_total": {
+    "value": 190890,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 11,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 543,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 271,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 217,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 135,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 108,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 67,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 108,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 271,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1363,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 681,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 575,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 24,
+   "xp_total": {
+    "value": 208424,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 11,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 550,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "power": {
+     "value": 275,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "might": {
+     "value": 220,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "precision": {
+     "value": 137,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "restoration": {
+     "value": 110,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "vitalization": {
+     "value": 68,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "dominance": {
+     "value": 110,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "defense": {
+     "value": 275,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1370,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 685,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 578,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 25,
+   "xp_total": {
+    "value": 226734,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 12,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 558,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 279,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 223,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 139,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 111,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 69,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 111,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 279,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1378,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 689,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 581,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 26,
+   "xp_total": {
+    "value": 245820,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 12,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 566,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "power": {
+     "value": 283,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "might": {
+     "value": 226,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "precision": {
+     "value": 141,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "restoration": {
+     "value": 113,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "vitalization": {
+     "value": 70,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "dominance": {
+     "value": 113,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "defense": {
+     "value": 283,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1386,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 693,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 584,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 27,
+   "xp_total": {
+    "value": 265682,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 13,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 574,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "power": {
+     "value": 287,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "might": {
+     "value": 229,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "precision": {
+     "value": 143,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "restoration": {
+     "value": 114,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "vitalization": {
+     "value": 71,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "dominance": {
+     "value": 114,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "defense": {
+     "value": 287,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1394,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 697,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 587,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 28,
+   "xp_total": {
+    "value": 286320,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 13,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 582,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "power": {
+     "value": 291,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "might": {
+     "value": 232,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "precision": {
+     "value": 145,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "restoration": {
+     "value": 116,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "vitalization": {
+     "value": 72,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "dominance": {
+     "value": 116,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "defense": {
+     "value": 291,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1402,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 701,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 590,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 29,
+   "xp_total": {
+    "value": 307734,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 14,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 590,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 295,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "might": {
+     "value": 236,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "precision": {
+     "value": 147,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "restoration": {
+     "value": 118,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 73,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "dominance": {
+     "value": 118,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 295,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1410,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 705,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 594,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  },
+  {
+   "level": 30,
+   "xp_total": {
+    "value": 329924,
+    "confidence": "estimate",
+    "source": "each level costs 776 more, as levels 8 and 9 do"
+   },
+   "skill_points": {
+    "value": 14,
+    "confidence": "wiki",
+    "source": "one on every odd level"
+   },
+   "bare": {
+    "health": {
+     "value": 598,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "power": {
+     "value": 299,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "might": {
+     "value": 239,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "precision": {
+     "value": 149,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "restoration": {
+     "value": 119,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "vitalization": {
+     "value": 74,
+     "confidence": "estimate",
+     "source": "between measured levels"
+    },
+    "dominance": {
+     "value": 119,
+     "confidence": "measured",
+     "source": "census"
+    },
+    "defense": {
+     "value": 299,
+     "confidence": "measured",
+     "source": "census"
+    }
+   },
+   "starter": {
+    "health": {
+     "value": 1418,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "power": {
+     "value": 709,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    },
+    "might": {
+     "value": 597,
+     "confidence": "estimate",
+     "source": "bare value plus the starter equipment seen at the other levels"
+    }
+   }
+  }
+ ]
+}

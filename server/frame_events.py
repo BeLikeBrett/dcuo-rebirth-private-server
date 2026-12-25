@@ -59,6 +59,7 @@ def read_irrelevant(data, at):
 import struct
 
 ANIMATION, DEACTIVATE, KNOCKBACK = (bytes.fromhex(h) for h in ("1003000c", "100e0011", "100e0008"))
+INTERACTION_BEGIN, INTERACTION_DONE = (bytes.fromhex(h) for h in ("100e00e3", "100e00e6"))      # target, player, animation ...
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,8 @@ SCHEMAS = {
     ANIMATION: ("string", "string", "split64", "signed", "signed", "byte"),
     DEACTIVATE: ("split64", "u32", "byte", "byte", "signed", "signed", "signed", "vec3", "vec3", "signed"),
     KNOCKBACK: ("split64", "vec3", "u32", "u32", "signed", "signed", "byte", "byte"),
+    INTERACTION_BEGIN: ("split64", "split64", "string", "string", "string", "signed", "signed", "byte", "byte", "byte", "u32"),
+    INTERACTION_DONE: ("split64", "split64", "signed", "u32"),
 }
 
 
@@ -156,23 +159,45 @@ def _readers():
 READERS = None
 
 
+def _read(body, at):
+    """Commands from `at` on, and where reading stopped."""
+    out = []
+    while at < len(body):
+        reader = READERS.get(body[at:at + 4])
+        if reader is None:
+            break
+        try:
+            command, at = reader(body, at)
+        except (ValueError, IndexError, KeyError):
+            break
+        out.append(command)
+    return out, at
+
+
 def read_frame(frame_message):
-    """(commands, complete): every decodable nested command, in order."""
+    """(commands, complete): every decodable nested command, in order.
+
+    A command nobody has decoded yet is left out: reading goes on at
+    the first place after it from which known commands follow each other up to the end, or up to the next
+    unknown one after at least two of them. `complete` says that nothing was left out.
+    """
     global READERS
     if READERS is None:
         READERS = _readers()
     body, _ = interest._read_blob(frame_message, 4)
-    out, at = [], 0
+    out, at = _read(body, 0)
+    complete = at == len(body)
     while at < len(body):
-        reader = READERS.get(body[at:at + 4])
-        if reader is None:
-            return out, False
-        try:
-            command, at = reader(body, at)
-        except (ValueError, IndexError, KeyError):
-            return out, False
-        out.append(command)
-    return out, True
+        for start in range(at + 4, len(body) - 3):
+            if body[start] == 0x10 and body[start:start + 4] in READERS:
+                more, end = _read(body, start)
+                if more and (end == len(body) or len(more) > 1 and body[end] == 0x10):
+                    break
+        else:
+            break
+        out.extend(more)
+        at = end
+    return out, complete
 
 
 def events(messages_in_order):

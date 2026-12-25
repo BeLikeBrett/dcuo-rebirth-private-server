@@ -5,6 +5,8 @@ pub const FRAME: [u8; 4] = [0x10, 0x03, 0x00, 0x01];
 const RELEVANT: [u8; 4] = [0x10, 0x03, 0x00, 0x02];
 /// Only real players have this component. It holds their name and league.
 pub const PLAYER_COMPONENT: i64 = 46;
+/// What somebody looks like, players and characters of the game alike.
+const LOOK_COMPONENT: i64 = 5;
 const MAX_UNPACKED: usize = 16 << 20;
 
 /// Unpacks the game's zero-run / seven-byte-mask compression. Returns (data, bytes used).
@@ -88,6 +90,16 @@ pub fn spawns(frame: &[u8]) -> Vec<Option<Vec<Component>>> {
     }).collect()
 }
 
+/// The name shown over a head: field 40 of component 5, always followed by field 41.
+pub fn display_name(parts: &[Component]) -> Option<&[u8]> {
+    let (_, look) = parts.iter().find(|(id, _)| *id == LOOK_COMPONENT)?;
+    (0..look.len()).filter(|at| look[*at] == 40).find_map(|at| {
+        let (n, start) = compact(look, at + 1, false)?;
+        let end = start.checked_add(usize::try_from(n).ok().filter(|n| (3..=64).contains(n))?)?;
+        look.get(start..end).filter(|t| look.get(end) == Some(&41) && t.iter().all(|c| *c >= 0x20 && *c != 0x7f))
+    })
+}
+
 /// Text fields: a compact length, then that many readable characters.
 pub fn strings(b: &[u8], min: usize) -> Vec<&[u8]> {
     let (mut out, mut at) = (Vec::new(), 0);
@@ -125,6 +137,16 @@ mod tests {
             out.extend(chunk.iter().filter(|b| **b != 0));
         }
         out
+    }
+
+    #[test]
+    fn a_display_name_is_read_from_a_look() {
+        let mut look = vec![0x10, 39, 0x12, b'n', b'o', 40, 0x1b];
+        look.extend(b"Night Heron");
+        look.extend([41, 0x10]);
+        assert_eq!(display_name(&[(2, vec![40, 0x13, b'x', b'y', b'z', 41]), (5, look.clone())]), Some(&b"Night Heron"[..]));
+        look.truncate(12);
+        assert_eq!(display_name(&[(5, look)]), None);
     }
 
     fn frame(component: u8, text: &[u8]) -> Vec<u8> {

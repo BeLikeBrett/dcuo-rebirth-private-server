@@ -112,10 +112,6 @@ def after_cast(store, slot, identifier, now, changes):
         status(store,slot,power.mode,-1,now+power.duration,0 if power.mode=='rage' else 1,identifier)
     if identifier==R.VIOLENCE_ID:
         status(store,slot,'crash_reduction',-1,now+6,1,identifier)
-    if damage:
-        row=store.db.execute('SELECT current FROM supercharge WHERE slot=?',(slot,)).fetchone()
-        charge=min(10000,(row[0] if row else 0)+100)
-        store.db.execute('INSERT OR REPLACE INTO supercharge VALUES (?,?)',(slot,charge))
 
 
 def pending_ticks(store, now):
@@ -171,6 +167,7 @@ def receive_damage(store, amount, now, *, minimum_health=0, details=False):
             applied=min(remaining,max(0,current-minimum_health))
             current-=applied
             store.db.execute('INSERT OR REPLACE INTO vitals VALUES (?,?,?)',(slot,current,maximum))
+            store.note_hurt(slot,now)
         outcome=IncomingHit(current,maximum,applied,absorbed,deferred)
     return outcome if details else type(vitals)(outcome.current,outcome.maximum)
 

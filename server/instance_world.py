@@ -17,10 +17,7 @@ the stack and each interest server knows only its own.
 Trigger kinds (step["trigger"]):
   start / immediate         advance at once
   position {at, radius}     the player stands within radius
-  interact {at, radius}     interact request near `at`; APPROXIMATION: standing
-                            there for DWELL seconds also counts, because the
-                            private server does not yet enable the retail
-                            interaction prompts
+  interact {at, radius}     something near `at` was used (holds.py: its ring was full)
   destroy / area_clear {at, radius}  no living hostile within radius of `at`
   defeat {group}            every hostile of that step's wave is dead
   wave_dead {group, centre?, radius?}
@@ -32,19 +29,13 @@ import os
 import time
 
 import as_stream
+import frame_events
+import holds
 import paths
 import ship_world as S
 import tutorial_ship
 
 ENV = 'DCUO_INSTANCE_SCRIPT'
-INTERACTION_DONE = bytes.fromhex('100e00e6')
-# CmdTranslatorInteractionDone, observed on all 39 replies in live-steam-20261016-0232:
-# split64 target (the request's first key), split64 player avatar key, u8 result
-# (97 on 35 completed interactions; 18 and 27 rarer), 4 bytes (0, twice a float).
-# Retail answered 0-3 s after the request (the hold-to-interact channel).
-INTERACTION_COMPLETED = 97
-INTERACTION_DELAY = 1.5
-DWELL = 2.0                 # seconds standing at an interact point (approximation)
 INTERACT_WINDOW = 5.0       # an interact request counts this long
 DEFAULT_CLEAR_RADIUS = 25.0
 OBJECT_NEAR = 15.0          # metres from the recorded player's spot for a mover/door change
@@ -60,10 +51,11 @@ def closes_door(step):
                if len(bytes.fromhex(d['wire'])) >= 10)
 
 
-def interaction_done(target_key, player_key, result=INTERACTION_COMPLETED):
-    import struct
-    from interest import split64
-    return INTERACTION_DONE + split64(target_key) + split64(player_key) + bytes([result]) + struct.pack('>I', 0)
+def mission_xp(map_path):
+    """XP for finishing the mission that plays in this instance (data/mission-rewards.json), or 0."""
+    with open(paths.data('data/mission-rewards.json')) as handle:
+        missions = json.load(handle)['missions']
+    return next((m['xp_completion']['value'] for m in missions if m.get('instance') == map_path), 0)
 
 
 def load(path, zone_keys=()):
@@ -77,6 +69,7 @@ def load(path, zone_keys=()):
     script = S.Script(data, zone_keys)
     script.map = data['map'].encode()
     script.data = data
+    script.completion_xp = mission_xp(data['map'])
     records = [r for r in data['ambient']] + [r for st in data['steps'] for r in st['spawn']]
     by_ordinal = {data['npc_base'] + i: r for i, r in enumerate(records)}
     hostile = set(data.get('hostile_health', ()))
@@ -145,7 +138,9 @@ class InstanceZonePush(S.ZonePush):
         out = list(super().__call__(conn))
         if self.visuals is None:
             self.visuals = tutorial_ship.InterestPush(self.store, (), self.log, self.actors)
+            self.holds = holds.Zone(self.store, self.script.npcs, self.script.map)
         out.extend(self.visuals.cast_frames(conn))
+        out.extend(self.holds.tick(conn, tutorial_ship.zone_frame(conn)))
         escorts = self._escorts(conn)
         if escorts:
             import interest
@@ -199,7 +194,8 @@ class InstanceZonePush(S.ZonePush):
         One is due once its step is reached and the player is within OBJECT_NEAR of
         where the recorded player stood (step-driven and proximity doors alike);
         everything from earlier steps is due at once (reconnect catch-up). Per
-        entity the recorded order is kept.
+        entity the recorded order is kept. What makes a thing usable (interfaces
+        25 and 41) only waits for the step. No interface at all: it is gone.
         """
         import interest
         updates = self.script.data.get('object_updates', ())
@@ -220,11 +216,17 @@ class InstanceZonePush(S.ZonePush):
                 continue
             key = update['key']
             due = update['step'] < step or (update['step'] == step and
-                                            math.dist(player, update['near']) <= OBJECT_NEAR)
+                                            (update['iface'] in (None, 25, 41) or math.dist(player, update['near']) <= OBJECT_NEAR))
             if key in blocked or not due:
                 blocked.add(key)
                 continue
             sent.add(index)
+            ordinal = self.script.recorded.get(key & 0xffffffff)
+            if ordinal is not None:         # a person: ours has another key
+                key = self.script.by_ordinal[ordinal].entity_key
+            if update['iface'] is None:
+                out.append(frame_events.EntityIrrelevant(1, key, 1, tutorial_ship.zone_frame(conn) & 0xffffffff))
+                continue
             out.append(interest.InterestData(key, update['iface'], bytes.fromhex(update['payload'])))
             if len(out) >= 64:
                 break
@@ -239,24 +241,16 @@ class InstanceMain(S.MainScript):
     def __init__(self, store, script, log=None):
         super().__init__(store, script, log)
         self.exit_to = None
+        self.holds = holds.Main(store, script.map, self.log, script.npcs, self.finished)
+        self.used = None            # what you just used, for one tick
 
-    def interaction(self, request):
-        """An interact request on this instance's map: count it and answer it."""
-        import exits
-        import owned_character
-        location = self.store.load()
-        if location is None or location.path != self.script.map:
-            return False
-        try:
-            message, _ = exits.read_message(request)
-        except ValueError:
-            return False
+    def finished(self, hold):
+        self.used = hold
         self.interacted()
-        player = owned_character.entity_key(self.store.character())
-        self.pending.append((time.time() + INTERACTION_DELAY,
-                             interaction_done(message.split64_9c, player)))
-        self.log(f'    {self.prefix} interaction answered after {INTERACTION_DELAY}s')
-        return True
+
+    def here(self):
+        location = self.store.load()
+        return location is not None and location.path == self.script.map
 
     def rule(self, step):
         override = self.script.data.get('trigger_overrides', {}).get(str(step))
@@ -289,17 +283,7 @@ class InstanceMain(S.MainScript):
                                         (self.store._slot(),)).fetchone()
             if near and row and time.time() - row[0] < INTERACT_WINDOW:
                 return True
-            since = self._dwell.get(step)
-            # 'dwell_at'/'dwell_radius': the no-request fallback can sit elsewhere
-            # than the request range (talk to an NPC from afar, or stand beside it)
-            dwell_at = rule.get('dwell_at', at)
-            if dwell_at is not None and 'dwell_radius' in rule:
-                near = math.dist(player, dwell_at) <= rule['dwell_radius']
-            if not near:
-                self._dwell.pop(step, None)
-                return False
-            self._dwell.setdefault(step, time.time())
-            return since is not None and time.time() - since >= DWELL
+            return False
         if kind in ('destroy', 'area_clear'):
             radius = rule.get('radius', DEFAULT_CLEAR_RADIUS)
             if kind == 'destroy':
@@ -320,10 +304,6 @@ class InstanceMain(S.MainScript):
             group = [n for n in self.script.npcs if n.maximum in wanted and n.hostile]
             return bool(group) and all(n.ordinal in rows and not self._alive(n, rows) for n in group)
         return False
-
-    @property
-    def _dwell(self):
-        return self.__dict__.setdefault('_dwell_since', {})
 
     def tick(self, conn, entity_key):
         location = self.store.load()
@@ -363,23 +343,21 @@ class InstanceMain(S.MainScript):
             out.extend(self._guidance(step))
         due = [w for at, w in self.pending if at <= time.time()]
         self.pending = [(at, w) for at, w in self.pending if at > time.time()]
-        out.extend(due)
+        out.extend(due + self.holds.tick())
         exit_rule = self.script.data.get('exit')
         if (exit_rule and step >= len(self.script.steps) - 1 and self.exit_to is not None
                 and not conn.__dict__.get(f'{self.prefix}_left')):
-            if math.dist(player, exit_rule['at']) <= exit_rule.get('radius', 6.0):
-                since = conn.__dict__.get(f'{self.prefix}_exit_since') or time.time()
-                conn.__dict__[f'{self.prefix}_exit_since'] = since
-                if time.time() - since >= DWELL:
-                    out.extend(self.exit_to(conn))
-                    conn.__dict__[f'{self.prefix}_left'] = True
-                    self.log(f'    left {self.prefix}: zone change')
-            else:
-                conn.__dict__[f'{self.prefix}_exit_since'] = None
+            if self.used and math.dist(self.used['at'], exit_rule['at']) <= exit_rule.get('radius', 6.0):
+                out.extend(self.exit_to(conn))
+                conn.__dict__[f'{self.prefix}_left'] = True
+                self.log(f'    left {self.prefix}: zone change')
+        self.used = None
         return out
 
     def _step_xp(self, step):
-        return int(self.script.steps[step].get('xp') or 0)
+        xp = int(self.script.steps[step].get('xp') or 0)
+        last = step == len(self.script.steps) - 1
+        return xp or (getattr(self.script, 'completion_xp', 0) if last else 0)
 
     def _reward(self, step):
         amount = self._step_xp(step)

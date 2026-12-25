@@ -1,17 +1,19 @@
-"""Server-owned Fire starter combat on the authored tutorial encounter slice.
+"""Fire casts: who is hit, for how much, and what stays behind (fire_state).
 
-Costs/cooldowns and rendering fields come from exact public ability definitions.
-Damage and bounded AoE are authored mechanics pending full retail correlation.
+All numbers come from data/fire-numbers.json; each value there says whether it was measured or estimated.
+Not simulated: knockdown, pulls, control effects, taunts and the tank role.
 """
 import math
+import struct
 import time
-import ability
-import fire_content
-import player_state
-import tutorial_ship
 
-DAMAGE = {fire_content.FLASHPOINT_ID: 125, fire_content.DETONATE_ID: 100, fire_content.ENFLAME_ID: 80}
-AOE_IDS = (fire_content.FLASHPOINT_ID, fire_content.ENFLAME_ID)
+import ability
+import combat_numbers
+import fire_content
+import fire_state
+import player_state
+import rage_state
+import tutorial_ship
 
 
 class Handler:
@@ -20,14 +22,37 @@ class Handler:
         self.log = log or (lambda *_: None)
         self.clock = clock or time.time
         self.fallback = fallback
-        self.definitions = fire_content.definitions()
+
+    @staticmethod
+    def _targets(power, location, chosen, living):
+        """The actors a cast reaches, the main target first."""
+        shape = power['shape']
+        if shape == 'self':
+            return []
+        here = tutorial_ship._location_xyz(location)
+        if shape in ('target', 'target_area'):
+            near = [a for a in living if math.dist(here, a.position) <= power['range']]
+            main = next((a for a in near if a.entity_key == chosen), None) or \
+                min(near, key=lambda a: math.dist(here, a.position), default=None)
+            if main is None or shape == 'target':
+                return [main] if main else []
+            centre = main.position
+        else:
+            centre = here
+        reached = [a for a in living if math.dist(centre, a.position) <= power['radius']]
+        if shape == 'cone':
+            facing = struct.unpack('>fff', struct.pack('>III', *location.direction))
+            length = math.hypot(*facing)
+            reached = [a for a in reached if sum((p - h) * f for p, h, f in zip(a.position, here, facing))
+                       >= 0.5 * math.dist(here, a.position) * length]
+        return sorted(reached, key=lambda a: math.dist(centre, a.position))[:power['max_targets']]
 
     def __call__(self, conn, request, bucket):
         try:
             activation = ability.decode(request)
         except ValueError:
             activation = None
-        if not isinstance(activation, ability.ActivateAbilityRequest) or activation.u32_9c not in self.definitions:
+        if not isinstance(activation, ability.ActivateAbilityRequest) or activation.u32_9c not in fire_content.numbers():
             return self.fallback(conn, request, bucket) if self.fallback else None
         identifier = activation.u32_9c
         if identifier not in self.store.tray().values() or not tutorial_ship.combat_ready(self.store):
@@ -35,39 +60,31 @@ class Handler:
         location = self.store.load()
         if location is None or location.path not in tutorial_ship.COMBAT_MAPS:
             return []
-        living = tuple(other for other in self.actors
-                       if self.store.tutorial_actor_health(other.ordinal, other.maximum).current > 0)
-        if identifier in AOE_IDS:
-            xyz = tutorial_ship._location_xyz(location)
-            targets = [other for other in living
-                       if math.dist(xyz, other.position) <= tutorial_ship.ACTOR_HIT_RADIUS]
-            actor = targets[0] if targets else None
-        else:
-            actor = tutorial_ship._actor_for_attack(location, activation, living)
-            if actor is None:
-                return []
-            targets = [actor]
-        row = self.definitions[identifier]
+        power = fire_content.numbers()[identifier]
+        living = [a for a in self.actors if self.store.tutorial_actor_health(a.ordinal, a.maximum).current > 0]
+        targets = self._targets(power, location, activation.split64_a0, living)
+        if not targets and power['shape'] in ('target', 'target_area'):
+            return []
+        might = combat_numbers.might(self.store.character().level)
+        share = combat_numbers.share(len(targets))
+        damage = max(1, round(power['hit'] * might * share)) if power.get('hit') else 0
         now = self.clock()
+        effect = power['effects']['caster'] or power['effects']['target']
         try:
             changes, rewards = self.store.apply_tutorial_actor_hits(
-                {other.ordinal: DAMAGE[identifier] for other in targets},
-                {other.ordinal: other.maximum for other in self.actors},
+                {a.ordinal: damage for a in targets} if damage else {},
+                {a.ordinal: a.maximum for a in self.actors},
                 tutorial_ship.AUTHORED_XP_PER_ACTOR,
-                power_cost=row.word_04, cooldown=(identifier, now + row.word_18 / 1000), cast_at=now,
-                cast=(identifier, actor.ordinal if actor is not None else -1, activation.u32x3_c0, row.raw_20, row.raw_3c),
-                burning_until=now + 6 if identifier == fire_content.ENFLAME_ID else None,
-                burning_bonus=50 if identifier == fire_content.DETONATE_ID else 0)
-        except (player_state.InsufficientPower, player_state.AbilityOnCooldown, player_state.CasterDefeated):
+                power_cost=power['cost'], cooldown=(identifier, now + power['cooldown_ms'] / 1000), cast_at=now,
+                cast=(identifier, targets[0].ordinal if targets else -1, activation.u32x3_c0, effect.encode(), b''),
+                fire_cast=(identifier, tuple(a.ordinal for a in targets), might, share))
+        except (player_state.InsufficientPower, player_state.AbilityOnCooldown, player_state.CasterDefeated,
+                rage_state.InsufficientSupercharge):
             return []
-        self.log(f'    authored Fire hit count {len(changes)}; XP total {rewards.xp}')
+        self.log(f"    Fire {power['name']}: {len(targets)} reached, {len(changes)} hurt; XP total {rewards.xp}")
         return []
 
 
-def tick_burning(store, actors, now):
-    """Authored six one-second ticks, durable across reconnects and two callers."""
-    maxima = {actor.ordinal: actor.maximum for actor in actors}
-    for actor, expected in store.pending_burning_ticks(now):
-        if actor in maxima:
-            store.apply_tutorial_actor_hits({actor: 20}, maxima, tutorial_ship.AUTHORED_XP_PER_ACTOR,
-                                           burning_tick=(actor, expected, now))
+def tick(store, now):
+    """Fire's healing over time. Its damage over time ticks with Rage's (rage_combat.tick)."""
+    fire_state.tick_heals(store, now)

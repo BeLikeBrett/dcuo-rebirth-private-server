@@ -78,8 +78,6 @@ class StandingActor:
 # Observed interest updates when a piece disappears.  These are component
 # payloads, not captured player/session identifiers.
 
-SUPERMAN = (-44.88, -131.53, 48.76)
-SUPERMAN_RADIUS = 2.0
 OBJECTIVE_INTERFACE = 54
 OBJECTIVES = (
     (1, b"Escape Brainiac's ship"),
@@ -363,12 +361,17 @@ class AttackHandler:
         actor = _actor_for_attack(location, activation, self.actors)
         if actor is None:
             return None
+        import combat_numbers
+        import fire_state
         import player_state
+        measured = combat_numbers.weapon(activation.u32_9c, self.store.character().level)
+        damage, gain = measured or (ACTOR_DAMAGE, 0)
+        damage = min(actor.maximum, fire_state.weapon_damage(self.store, damage, time.time()))
         try:
             before, after, defeated, rewards = self.store.apply_tutorial_actor_hit(
-                actor.ordinal, actor.maximum, ACTOR_DAMAGE,
+                actor.ordinal, actor.maximum, damage,
                 {other.ordinal: other.maximum for other in self.actors}, AUTHORED_XP_PER_ACTOR,
-                unlock=self.first_unlock)
+                unlock=self.first_unlock, supercharge_gain=gain)
         except player_state.CasterDefeated:
             return None
         if after != before:
@@ -385,18 +388,20 @@ class AttackHandler:
 class InterestPush:
     """Interest-server tick source for newly destroyed debris pieces."""
 
-    def __init__(self, store, keys, log=None, actors=(), companions=()):
+    def __init__(self, store, keys, log=None, actors=(), companions=(), people=None):
         self.companions = tuple(companions)
         self.store = store
         self.keys = tuple(keys)
         self.log = log or (lambda *_: None)
         self.actors = actors if getattr(actors, "live", False) else tuple(actors)
+        import holds
+        self.holds = holds.Zone(store, people, MAP)
 
     def __call__(self, conn):
         # Wait until the standing-entity bootstrap has been requested once.
         if not getattr(conn, 'replay_served', {}).get(PHYS_REQUEST):
             return ()
-        out = []
+        out = self.holds.tick(conn, zone_frame(conn))
         current = self.store.tutorial_debris()
         sent = getattr(conn, 'tutorial_debris_sent', 0)
         pending = current & ~sent
@@ -503,7 +508,7 @@ class InterestPush:
                 import fire_content
                 import rage_content
                 import hope_power
-                definitions = {**fire_content.definitions(), **{row.identifier: row for row in rage_content.DEFINITIONS},
+                definitions = {**fire_content.catalog(), **{row.identifier: row for row in rage_content.DEFINITIONS},
                                **hope_power.BY_ID}
                 choices = self.store.choices()
                 if cast.ability in definitions and choices is not None:
@@ -578,9 +583,16 @@ class InterestPush:
                     conn.owned_fx_deadline=time.monotonic()+max(2,power.duration)
                     conn.hope_effect_deadline=None
                     conn.hope_pending_effect=None
+                elif cast.ability in fire_content.numbers():
+                    fx = fire_content.numbers()[cast.ability]['effects']
+                    effects = [wire]
+                    if fx['caster']:
+                        effects.append(impact_fx.attached(caster, fx['caster'].encode(), target).encode())
+                    if fx['target'] and actor is not None:
+                        effects.append(impact_fx.attached(actor.entity_key, fx['target'].encode(), caster).encode())
                 else:
                     effects = [wire, impact_fx.attached(caster, cast.primary_asset, target).encode()]
-                if cast.ability in definitions and actor is not None:
+                if cast.ability in definitions and cast.ability not in fire_content.numbers() and actor is not None:
                     impacts = definitions[cast.ability].strings_368
                     if impacts:
                         effects.append(impact_fx.attached(actor.entity_key, impacts[0], caster).encode())
@@ -627,8 +639,7 @@ class MovementHandler:
             # In the live run this transition happened before active navigation;
             # first accepted player movement is a deterministic local boundary.
             next_stage = 1
-        elif stage == 1 and math.dist(_location_xyz(location), SUPERMAN) <= SUPERMAN_RADIUS:
-            next_stage = 2
+        # Stage 2 starts when you have talked to Superman (holds.py).
         if next_stage != stage:
             self.store.set_tutorial_stage(next_stage)
             self.log(f'    tutorial objective stage {stage}->{next_stage}')
@@ -645,6 +656,8 @@ class MainPush:
         self.actors = actors if getattr(actors, "live", False) else tuple(actors)
         self._guided = None
         self.ship = ship
+        import holds
+        self.holds = holds.Main(store, MAP, self.log, ship and ship.script.npcs, lambda hold: ship and ship.interacted())
 
     def _guidance(self, stage):
         import tutorial_guidance
@@ -658,17 +671,18 @@ class MainPush:
     def __call__(self, conn):
         if not getattr(conn, 'player_ready', False):
             return ()
+        held = self.holds.tick()
         location = self.store.load()
         if location is None or location.path not in COMBAT_MAPS:
-            return ()
-        if self.actors:
-            import fire_combat
-            fire_combat.tick_burning(self.store, self.actors, time.time())
+            return tuple(held)
+        import fire_combat
+        fire_combat.tick(self.store, time.time())
+        self.store.regenerate_health(time.time())
         import rage_combat
         rage_combat.tick(self.store,self.actors,time.time())
         import owned_character
         key = owned_character.entity_key(self.store.character())
-        out = []
+        out = held
         health=self.store.vitals()
         health_now=(health.current,health.maximum)
         health_sent=getattr(conn,'owned_health_sent',health_now)

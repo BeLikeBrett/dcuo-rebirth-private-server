@@ -2,7 +2,8 @@
 
 Health/power wire fields are recovered; their growth and level skill-point
 budget follows the community-documented odd-level rule (not official proof).
-Pool growth is AUTHORED balance, not retail formulas. Interface24/property7 stat
+Health, power, Might and skill points come from data/level-numbers.json (measured
+at most levels, see docs/numbers.md). Interface24/property7 stat
 records and skill-point UI fields have no proven semantic mapping here.
 See docs/progression.md for evidence and the parent's transaction contract.
 """
@@ -14,14 +15,10 @@ import kcodec
 
 MAX_LEVEL = 30
 POLICY_VERSION = 2
-# Preserve current starter pools; make the level30 profile materially stronger.
-BASE_HEALTH = 100
-BASE_POWER = 698
-HEALTH_PER_LEVEL = 100
-POWER_PER_LEVEL = 100
-# Community Level/Skills pages: earned at3,5,...29; no initial unspent or feats.
-# This counts only level-earned grants, not the permanently allocated weapon.
-LEVEL_SKILL_POINTS = tuple((level - 1) // 2 for level in range(1, MAX_LEVEL + 1))
+
+
+def _starter(level, name):
+    return avatar_experience.level_numbers()['levels'][level - 1]['starter'][name]['value']
 
 
 def _integer(value, minimum, maximum, label):
@@ -36,6 +33,7 @@ class Profile:
     base_health: int
     base_power: int
     level_skill_points: int
+    might: int = 0
     # None means unmapped, not zero stats or zero skill points in the client.
     native_stat_table: bytes | None = None
     native_skill_point_fields: bytes | None = None
@@ -43,11 +41,11 @@ class Profile:
 
 
 def profile(level):
-    """Working authored pool maxima; deliberately no guessed type29 records."""
+    """A character of this level in its starter equipment (gear is not simulated yet)."""
     _integer(level, 1, MAX_LEVEL, 'level')
-    return Profile(level, BASE_HEALTH + (level - 1) * HEALTH_PER_LEVEL,
-                   BASE_POWER + (level - 1) * POWER_PER_LEVEL,
-                   LEVEL_SKILL_POINTS[level - 1])
+    row = avatar_experience.level_numbers()['levels'][level - 1]
+    return Profile(level, _starter(level, 'health'), _starter(level, 'power'),
+                   row['skill_points']['value'], _starter(level, 'might'))
 
 
 def resize_pool(current, old_maximum, new_maximum):

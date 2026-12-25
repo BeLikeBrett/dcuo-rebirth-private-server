@@ -5,6 +5,8 @@ Enable DCUO_OWNED_CHARACTER=1 together with DCUO_PLAYER_DB. Launch-verified
 character. This module never imports a captured player record.
 """
 from dataclasses import replace
+import functools
+import json
 import os
 import struct
 
@@ -123,6 +125,16 @@ def starter_attributes():
     return _ATTRIBUTES[0]
 
 
+SIDES = {0x91a: 0x65c2, 0x91b: 0x65c3}      # creation choice -> faction: Heroes, Villains
+
+
+@functools.lru_cache(maxsize=None)
+def everybodys_parts():
+    """{interface: component} that is the same for every player (data/avatar-parts.json)."""
+    with open(paths.data('data/avatar-parts.json')) as handle:
+        return {int(i): bytes.fromhex(part) for i, part in json.load(handle).items()}
+
+
 def palette_replacement(palette):
     """Interface 5 property 58: map of index -> runtime type 14 (three BEu32),
     equal to the selection record's palette in a recorded character."""
@@ -171,7 +183,11 @@ def avatar(record, location, vitals, choices=None, tray=(), recorded=None, learn
         components.Property(40, components.RawString(record.name)),
         components.Property(56, avatar_components.appearance_replacement(appearance)),
     ) + ((components.Property(58, palette_replacement(palette)),) if palette else ())).encode()
-    payloads = {2: physics, 5: identity}
+    # What every player has, and which side they are on: without 39 the game treats you as neither hero nor
+    # villain, and mission objects (condition IsCurrentlyHero) can't be used.
+    payloads = {**everybodys_parts(), 2: physics, 5: identity}
+    if choices and choices['faction'] in SIDES:
+        payloads[39] = b'\x01\x00' + struct.pack('>I', SIDES[choices['faction']])
     known = tuple(dict.fromkeys((*STARTER_KNOWN, *learned)))
     payloads[9] = cast_components.known_component((*known, *dict(tray).values()))
     # Bounded live investigation: no captured item values are used here.
@@ -277,6 +293,10 @@ class Selection:
             if slot is None:
                 return []
             self.store.select(slot)
+            try:
+                self.store.sync_progression()       # characters from before the numbers were known
+            except ValueError as error:
+                self.log(f'    level numbers left alone: {error}')
             # Last field: -1 on every ordinary Play and on a new character's
             # "just play"; 0 when "Skip Tutorial?" was chosen (live recordings).
             if self.store.mark_played(slot, tutorial=play.i32_ec != 0):

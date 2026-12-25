@@ -51,36 +51,25 @@ def is_player_character(command):
     return any(interface == PLAYER_CHARACTER_INTERFACE for interface, _ in command.components)
 
 
-PROJECTILE_MARKERS = (b"_PROJECTILE", b"MONKEYBALL")
+PASSING = {14, 30}      # interfaces of what somebody fired or cast: shots, dropped things, force fields
 
 
-def is_projectile(command):
-    """A recorded entity whose visual (interface 6) is a projectile effect."""
-    visual = dict(command.components).get(6, b"")
-    return any(marker in visual for marker in PROJECTILE_MARKERS)
+def is_passing(command):
+    """Something that was only there for a moment (an ice bolt, Grodd's rage attack), so not part of the place."""
+    return any(interface in PASSING for interface, _ in command.components)
 
 
 class ZoneContent:
     def __init__(self, messages_in_order):
         first, _ = entities.harvest(messages_in_order)
         self.dropped = sum(1 for c in first.values() if is_player_character(c))
-        self.entities = [c for c in first.values() if not is_player_character(c)]
-        # DCUO_DROP_PROJECTILES=1 (experiment, 2026-11-26): the recording's
-        # in-flight projectiles (Ice balls/boulders, Grodd's monkey balls) are
-        # transient; replaying them as standing world state is never right.
-        if os.environ.get("DCUO_DROP_PROJECTILES") == "1":
-            kept = [c for c in self.entities if not is_projectile(c)]
-            self.dropped += len(self.entities) - len(kept)
-            self.entities = kept
-        # DCUO_REHOME_INSTANCE: the entities come from another session than the
-        # zone entry (a synthetic zone). Keys carry the zone instance in their
-        # top 32 bits and the client ignored foreign ones (tutorial ship), and
-        # recorded physics frames run ahead of this server's clock, so both
-        # are made local.
-        # DCUO_LOCAL_CLOCK=1 does only the clock part.
-        if os.environ.get("DCUO_REHOME_INSTANCE") or os.environ.get("DCUO_LOCAL_CLOCK") == "1":
-            instance = os.environ.get("DCUO_REHOME_INSTANCE")
-            self.entities = [localize(c, int(instance, 0) if instance else None) for c in self.entities]
+        self.entities = [c for c in first.values() if not is_player_character(c) and not is_passing(c)]
+        # Recorded people and things carry the official server's clock ("appeared at frame 2437297"). Ours
+        # starts at zero, and the client shows nobody whose moment has not come, so everything appears at zero.
+        # DCUO_REHOME_INSTANCE: they come from another session than the zone entry (a synthetic zone). Keys
+        # carry the zone instance in their top 32 bits and the client ignored foreign ones (tutorial ship).
+        instance = os.environ.get("DCUO_REHOME_INSTANCE")
+        self.entities = [localize(c, int(instance, 0) if instance else None) for c in self.entities]
         # Start this server's own clock at zero. The client ignores clock
         # samples with flag=0 (FUN_140c5f900); retaining a captured initial
         # zero flag forever stalled local instance loading in a launch test.

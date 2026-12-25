@@ -26,7 +26,7 @@ import paths   # noqa: E402
 LOGIN = ('ship.dcuorec.gz', '69.174.192.125:7778')
 GAME = ('ship.dcuorec.gz', '69.174.192.132:11014')
 SHIP = 'PLAYROOMS/MPYR0334/MPYR0334'
-GAME_PORT, ZONE_PORT = 20800, 20900
+GAME_PORT, ZONE_PORT, MENU_PORT = 20800, 20900, 20790
 # name: (title, map, position, facing). No position: the area's own start.
 PLACES = {
     'ship': ("Brainiac's ship", SHIP, None, None),
@@ -65,10 +65,11 @@ def up(args):
             sys.exit('A server is already running on this computer.')
     os.makedirs(os.path.dirname(os.path.abspath(args.players)), exist_ok=True)
     env = environment(args, lan_address() if args.lan else '127.0.0.1')
-    children, stop, code = [], threading.Event(), 0
+    children, stop, code, menu = [], threading.Event(), 0, MenuPort()
+    log = open(os.environ['DCUO_LOG'], 'a') if os.environ.get('DCUO_LOG') else None       # everything, for finding out what went wrong
 
     def start(role, **extra):
-        # The pipe is never written to. A child whose pipe closes knows this process is gone, and ends.
+        # Only the developer menu writes to the pipe. A child whose pipe closes knows this process is gone, and ends.
         child = subprocess.Popen([sys.executable, os.path.abspath(__file__), role, '--players', args.players],
                                  env={**env, **extra}, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, errors='replace')
@@ -78,10 +79,16 @@ def up(args):
             for line in child.stdout:
                 if 'listening on' in line:
                     ready.set()
+                elif line.startswith('DEV '):
+                    menu.reply(line[4:])
+                    continue
                 print(f'{role} {line.rstrip()}', flush=True)
+                if log:
+                    print(f'{role} {line.rstrip()}', file=log, flush=True)
             stop.set()
         threading.Thread(target=read, daemon=True).start()
         children.append((child, ready))
+        return child
 
     def quit_with_parent():
         sys.stdin.read()
@@ -91,12 +98,13 @@ def up(args):
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     try:
         start('login')
-        start('game')
+        menu.game = start('game')
         for entry in areas():
             start('area', DCUO_REBUILD_INTEREST='1', DCUO_ZONE_MAP=entry['map'], DCUO_AREA=json.dumps(entry), **entry['env'])
         while not stop.is_set() and not all(ready.is_set() for _, ready in children):
             stop.wait(0.05)
         if not stop.is_set():
+            menu.open()
             print('READY', flush=True)
         while not stop.wait(1):
             pass
@@ -106,6 +114,49 @@ def up(args):
     for child, _ in children:
         child.terminate()
     sys.exit(code)
+
+
+class MenuPort:
+    """Where the in-game developer menu (F9) connects, on this computer only. One JSON object per line, both ways."""
+
+    def __init__(self):
+        self.game, self.listeners, self.lock = None, [], threading.Lock()
+
+    def open(self):
+        server = socket.create_server(('127.0.0.1', MENU_PORT))
+
+        def accept():
+            while True:
+                client = server.accept()[0]
+                threading.Thread(target=self.serve, args=(client,), daemon=True).start()
+        threading.Thread(target=accept, daemon=True).start()
+
+    def serve(self, client):
+        with client, client.makefile('r', encoding='utf-8', errors='replace') as lines:
+            try:
+                for line in lines:
+                    # Anything else, such as a web page trying its luck, is hung up on.
+                    if not isinstance(json.loads(line), dict):
+                        return
+                    with self.lock:
+                        if client not in self.listeners:
+                            self.listeners.append(client)
+                        self.game.stdin.write(line.strip() + '\n')
+                        self.game.stdin.flush()
+            except (OSError, ValueError):
+                return
+            finally:
+                with self.lock:
+                    if client in self.listeners:
+                        self.listeners.remove(client)
+
+    def reply(self, line):
+        with self.lock:
+            for client in list(self.listeners):
+                try:
+                    client.sendall(line.encode())
+                except OSError:
+                    self.listeners.remove(client)
 
 
 def areas():
@@ -120,8 +171,12 @@ def areas():
 
 
 def role(name):
+    menus = []
+
     def watch():
-        sys.stdin.read()
+        for line in sys.stdin:
+            for menu in menus:
+                menu.put(line)
         os._exit(0)
     threading.Thread(target=watch, daemon=True).start()
     if name == 'login':
@@ -131,6 +186,7 @@ def role(name):
         import game_replay
         if name == 'game':
             source, port = GAME, GAME_PORT
+            game_replay.DEV_PLACES, game_replay.dev_input = PLACES, menus.append
         else:
             area = json.loads(os.environ['DCUO_AREA'])
             source, port = (area['capture'], area['peer']), area['port']
@@ -168,6 +224,13 @@ def place(args):
         with store.db:           # no saved position: the server uses the ship's own start
             store.db.execute('DELETE FROM location WHERE slot=?', (args.slot,))
             store.db.execute('INSERT OR REPLACE INTO start VALUES (?,1)', (args.slot,))
+        import ship_world
+        import dev_menu
+        before = store.selected()
+        store.select(args.slot)  # the scene starts over, or Superman has nothing left to say
+        dev_menu.reset(store, 'ship', ship_world.load())
+        if before is not None:
+            store.select(before)
         return
     bits = lambda xyz: struct.unpack('>3I', struct.pack('>3f', *xyz))
     length = sum(v * v for v in direction) ** .5

@@ -35,12 +35,18 @@ import world                # noqa: E402
 import player_state         # noqa: E402
 import owned_character       # noqa: E402
 import static_content       # noqa: E402
+import holds                 # noqa: E402
 import power_queries        # noqa: E402
 import ability              # noqa: E402
 import as_stream            # noqa: E402
 import tutorial_ship        # noqa: E402
 import rage_content          # noqa: E402
 import rage_combat           # noqa: E402
+
+
+# Set by serve.py: the areas the developer menu offers, and what feeds it commands.
+DEV_PLACES = None
+dev_input = None
 
 
 def game_remote(path):
@@ -205,6 +211,46 @@ def typed_static_handler(index, log=L.log):
     return handle
 
 
+class PowerHandlers:
+    """The combat code for whichever power the selected character has. Characters can change while the server runs."""
+
+    def __init__(self, store, actors, log, fallback):
+        self.store, self.actors, self.log, self.fallback = store, actors, log, fallback
+        self.made = {}
+
+    def name(self):
+        record = self.store.character()
+        return record.references[1].raw_08 if len(record.references) > 1 else b''
+
+    def current(self):
+        name = self.name()
+        if name not in self.made:
+            import fire_combat
+            import hope_combat
+            import ice_combat
+            module = {b'Rage': rage_combat, b'Hope': hope_combat, b'Fire': fire_combat, b'Ice': ice_combat}.get(name)
+            self.made[name] = self.fallback if module is None else module.Handler(
+                self.store, self.actors, self.log, fallback=self.fallback)
+        return self.made[name]
+
+    def activate(self, conn, request, bucket):
+        return self.current()(conn, request, bucket)
+
+    def abilities(self, conn, request, bucket):
+        """What the Powers screen lists. Hope runs on Rage's power id in the client (hope_power)."""
+        name = self.name()
+        if name == b'Hope':
+            import hope_power
+            return [hope_power.power_abilities()] if request == power_queries.POWER_REQUEST else []
+        if name == b'Rage':
+            return [rage_content.power_abilities()] if request == power_queries.POWER_REQUEST else []
+        return None
+
+    def flush(self, conn):
+        flush = getattr(self.current(), 'flush', None)
+        return flush(conn) if flush else ()
+
+
 async def main(path, remote, port):
     exchanges = L.load_exchanges(path, remote)
     script = L.script_from(exchanges)
@@ -265,8 +311,6 @@ async def main(path, remote, port):
     if has_ship or instance_mains:
         tutorial_actors = ()
         ship_main = None
-        record = director.store.character()
-        power_name = record.references[1].raw_08 if len(record.references) > 1 else b''
         if has_ship:
             spawn = tutorial_ship.verified_spawn(L.flow(path, remote))
             director.set_spawn_override(tutorial_ship.MAP, spawn)
@@ -290,11 +334,7 @@ async def main(path, remote, port):
                     return [area.begin.encode()]
                 ship_main.exit_to = leave_ship
 
-                def on_terminal(conn, request, bucket, ship_main=ship_main):
-                    ship_main.interacted()
-                    L.log('    ship terminal interaction')
-                    return []
-                handlers[bytes.fromhex('100e00e2')] = on_terminal
+                handlers[bytes.fromhex('100e00e2')] = lambda conn, request, bucket: main_push.holds.request(request, conn=conn)
                 L.log(f'[game] scripted ship: {len(ship_script.steps)} steps, {len(ship_script.npcs)} NPCs')
         if instance_mains:
             tutorial_actors = instance_world.Rosters(
@@ -303,39 +343,24 @@ async def main(path, remote, port):
             ship_terminal = handlers.get(bytes.fromhex('100e00e2'))
 
             def on_interact(conn, request, bucket, first=ship_terminal):
-                if any([m.interaction(request) for m in instance_mains]):
-                    return []          # InteractionDone follows from the instance tick
+                for instance in instance_mains:
+                    if instance.here():
+                        return instance.holds.request(request, conn=conn)
                 return first(conn, request, bucket) if first else None
             handlers[bytes.fromhex('100e00e2')] = on_interact
         weapon_handler = tutorial_ship.AttackHandler(
             director.store, L.log, tutorial_actors)
-        handlers[ability.ACTIVATE_REQUEST] = (
-            rage_combat.Handler(director.store, tutorial_actors, L.log, fallback=weapon_handler)
-            if power_name == b'Rage' else weapon_handler)
-        if power_name == b'Hope':      # client-side Hope runs on Rage's power id (hope_power)
-            import hope_combat
-            import hope_power
-            hope_handler = handlers[ability.ACTIVATE_REQUEST] = hope_combat.Handler(
-                director.store, tutorial_actors, L.log, fallback=weapon_handler)
-            handlers[power_queries.POWER_REQUEST] = lambda c, r, b: (
-                [hope_power.power_abilities()] if r == power_queries.POWER_REQUEST else [])
-        elif power_name == b'Fire':
-            import fire_combat
-            handlers[ability.ACTIVATE_REQUEST] = fire_combat.Handler(
-                director.store, tutorial_actors, L.log, fallback=weapon_handler)
-        elif power_name == b'Ice':
-            import ice_combat
-            handlers[ability.ACTIVATE_REQUEST] = ice_combat.Handler(
-                director.store, tutorial_actors, L.log, fallback=weapon_handler)
-        elif power_name == b'Rage':
-            handlers[power_queries.POWER_REQUEST]=lambda c,r,b: [rage_content.power_abilities()] if r==power_queries.POWER_REQUEST else []
+        powers = PowerHandlers(director.store, tutorial_actors, L.log, weapon_handler)
+        handlers[ability.ACTIVATE_REQUEST] = powers.activate
+        handlers[power_queries.POWER_REQUEST] = powers.abilities
+        handlers[bytes.fromhex('100e01f6')] = holds.Subtitles()
+        handlers[bytes.fromhex('100e0111')] = holds.Names()
+        handlers.update(holds.fixed_answers())
         handlers[as_stream.INPUT] = tutorial_ship.MovementHandler(
             director.store, handlers[as_stream.INPUT], L.log)
-        on_tick = tutorial_ship.MainPush(director.store, L.log, tutorial_actors, ship=ship_main,
-                                         instances=instance_mains)
-        if power_name == b'Hope':
-            main_push = on_tick
-            on_tick = lambda conn: [*hope_handler.flush(conn), *main_push(conn)]
+        main_push = tutorial_ship.MainPush(director.store, L.log, tutorial_actors, ship=ship_main,
+                                           instances=instance_mains)
+        on_tick = lambda conn: [*powers.flush(conn), *main_push(conn)]
         L.log(f'[game] authored tutorial objective/debris progression and '
               f'{len(tutorial_actors)} standing combat candidates enabled')
     if director.areas:
@@ -385,6 +410,13 @@ async def main(path, remote, port):
         L.log(f'[game] indexed static definitions: {len(index.records[10])} abilities, '
               f'{len(index.records[11])} effects; authored Rage starter responder enabled; '
               f'{counts["rejected_batches"]} unsupported batches excluded')
+    if director.store and director.areas and DEV_PLACES:
+        import dev_menu
+        mains = [*instance_mains, *([ship_main] if has_ship and ship_main else [])]
+        menu = dev_menu.DevMenu(director, mains, DEV_PLACES, L.log)
+        dev_input(menu)
+        play = on_tick or (lambda conn: ())
+        on_tick = lambda conn: [*menu.tick(conn), *play(conn)]
     if director.areas:                 # only the main game connection queues
         handlers[mm.QUEUE_REQUEST] = on_queue_request
         recorded = mm.RecordedQueue(L.flow(path, remote))
@@ -420,7 +452,7 @@ async def main(path, remote, port):
                 ship_script = ship_world.load(zone_keys=[c.entity_key for c in content.entities])
                 actors = ship_world.Roster(state, ship_script, actors)
                 base_push = tutorial_ship.InterestPush(state, keys, L.log, actors,
-                                                      tutorial_ship.companion_keys(content.entities))
+                                                      tutorial_ship.companion_keys(content.entities), ship_script.npcs)
                 zone_push = ship_world.ZonePush(state, ship_script, L.log, actors)
                 on_tick = lambda conn: [*base_push(conn), *zone_push(conn)]
             else:

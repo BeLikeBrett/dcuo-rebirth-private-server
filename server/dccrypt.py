@@ -12,20 +12,25 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BINARY = os.path.join(HERE, "..", "bin", "DCGAME-win64-20261001.exe")
-LABEL, KEY_LEN = b"Encryption[state=%s key=%s]", 32     # the game keeps its key right after this text
+LABEL, KEY_LEN = b"Encryption[state=%s key=%s]", 32     # the game keeps its key beside this text
 _key = None
+
+
+def _find(exe):
+    """The key: the only 32-character word stored right beside the label. Versions differ in which side it is on."""
+    at = exe.find(LABEL)
+    near = exe[max(at - 96, 0):at] + b"\0" + exe[at + len(LABEL):at + len(LABEL) + 96] if at >= 0 else b""
+    words = {w for w in near.split(b"\0") if len(w) == KEY_LEN and all(0x21 <= b <= 0x7e for b in w)}
+    if len(words) != 1:
+        raise ValueError("this copy of DCGAME.EXE is not a version the server knows")
+    return words.pop()
 
 
 def key():
     global _key
     if _key is None:
         with open(os.environ.get("DCUO_GAME_EXE") or BINARY, "rb") as f:
-            exe = f.read()
-        at = exe.find(LABEL)
-        found = exe[at + len(LABEL):at + len(LABEL) + 48].lstrip(b"\0")[:KEY_LEN] if at >= 0 else b""
-        if len(found) != KEY_LEN or not all(0x21 <= b <= 0x7e for b in found):
-            raise ValueError("this copy of DCGAME.EXE is not a version the server knows")
-        _key = found
+            _key = _find(f.read())
     return _key
 
 

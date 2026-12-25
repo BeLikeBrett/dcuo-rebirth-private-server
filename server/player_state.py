@@ -15,6 +15,7 @@ import as_stream
 import components
 import facing
 import character
+import fire_state
 import ice_state
 import rage_state
 import hope_power
@@ -107,7 +108,9 @@ class TutorialCast:
 ADVERTISED_SLOTS = 999
 FIRST_CHARACTER_ID = 101
 _TABLES = {
+    **fire_state.TABLES,
     **ice_state.TABLES,
+    'health_regen': '(slot INTEGER PRIMARY KEY, updated REAL NOT NULL, hurt REAL NOT NULL)',
     **rage_state.TABLES,
     **hope_power.TABLES,
     **hope_combo.TABLES,
@@ -159,9 +162,6 @@ def valid_name(name):
 
 # Hit results as CombatReport data +a0 carries them (retail, 2026-10-14): 5 normal, 6 critical.
 HIT, CRITICAL = 5, 6
-# Measured on retail (live-desktop-20261014a, live-shipexit-20261013b): about 3-4% of
-# low-level player hits crit, for a median 1.26x; hits of one ability spread about +-25%.
-CRIT_CHANCE, CRIT_MULTIPLIER, SPREAD = 0.035, 1.26, 0.25
 
 
 def combat_roll(damage):
@@ -169,9 +169,11 @@ def combat_roll(damage):
     if os.environ.get('DCUO_COMBAT_ROLLS') != '1' or damage <= 0:
         return damage, HIT
     import random
-    rolled = damage * random.uniform(1 - SPREAD, 1 + SPREAD)
-    if random.random() < CRIT_CHANCE:
-        return max(1, round(rolled * CRIT_MULTIPLIER)), CRITICAL
+    import combat_numbers
+    spread = combat_numbers.get('spread')
+    rolled = damage * random.uniform(1 - spread, 1 + spread)
+    if random.random() < combat_numbers.get('crit_chance'):
+        return max(1, round(rolled * combat_numbers.get('crit_multiplier'))), CRITICAL
     return max(1, round(rolled)), HIT
 
 
@@ -245,12 +247,18 @@ class Store:
                 u32_00=world_entry, u32_04=FIRST_CHARACTER_ID + slot - 1, name=name, level=1, **fields)
             self.db.execute('INSERT INTO character VALUES (?,?)',
                             (slot, character.CharacterList(characters=(record,)).encode()))
-            self.db.execute('INSERT OR REPLACE INTO vitals VALUES (?,100,100)', (slot,))
-            self.db.execute('INSERT OR REPLACE INTO power VALUES (?,?,?)', (slot, DEFAULT_POWER, DEFAULT_POWER))
+            self._fill_pools(slot, record.level)
             self.db.execute('DELETE FROM location WHERE slot=?', (slot,))
             self.db.execute('INSERT OR REPLACE INTO choices VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                             (slot, request_bytes, *(getattr(choices, f) for f in choices.FIELDS)))
         return slot, record
+
+    def _fill_pools(self, slot, level):
+        """Full health and power for a character of this level (inside the caller's transaction)."""
+        import progression
+        numbers = progression.profile(level)
+        for table, maximum in (('vitals', numbers.base_health), ('power', numbers.base_power)):
+            self.db.execute(f'INSERT OR REPLACE INTO {table} VALUES (?,?,?)', (slot, maximum, maximum))
 
     def mark_played(self, slot, tutorial):
         """First Play of a wizard-made character: remember the tutorial choice
@@ -357,10 +365,12 @@ class Store:
         blob = self.db.execute('SELECT selection FROM character WHERE slot=?', (slot,)).fetchone()[0]
         record = character.read_character_list(bytes(blob)).characters[0]
         level = avatar_experience.level_for_xp(xp)
-        if level > record.level:
+        gained = level > record.level
+        if gained:
             record = replace(record, level=level)
             self.db.execute('UPDATE character SET selection=? WHERE slot=?',
                             (character.CharacterList(characters=(record,)).encode(), slot))
+        import fire_content
         import progression
         import rage_content
         import hope_power
@@ -376,16 +386,21 @@ class Store:
             credited-=excess;unspent-=excess
         elif version!=progression.POLICY_VERSION:
             raise ValueError('unsupported progression policy')
-        known = tuple(row[0] for row in self.db.execute('SELECT ability FROM known_ability WHERE slot=?',(slot,)))
+        # Starter abilities are only on the tray, so those count as known too.
+        tray = dict(self.db.execute('SELECT position,ability FROM tray WHERE slot=?',(slot,)))
+        known = {row[0] for row in self.db.execute('SELECT ability FROM known_ability WHERE slot=?',(slot,))}
+        if power_name==b'Fire':
+            known |= set(tray.values())
         plan = progression.plan_level(xp, record.level, credited,unspent, known,
             unlocked=rage_content.unlocked if power_name==b'Rage' else
+                     fire_content.unlocked if power_name==b'Fire' else
                      hope_power.unlocked if power_name==b'Hope' else None)
-        # Keep the existing level-one defaults. Growth preserves the absolute
-        # resource deficit and cannot repeatedly heal/refill on reconciliation.
+        # A new level restores both pools. Without one, growth preserves the absolute
+        # deficit and cannot repeatedly heal/refill on reconciliation.
         for table, maximum in (('vitals',plan.profile.base_health),('power',plan.profile.base_power)):
             row = self.db.execute(f'SELECT current,maximum FROM {table} WHERE slot=?',(slot,)).fetchone()
             if row:
-                current=progression.resize_pool(row[0],row[1],maximum)
+                current=maximum if gained else progression.resize_pool(row[0],row[1],maximum)
                 self.db.execute(f'UPDATE {table} SET current=?,maximum=? WHERE slot=?',(current,maximum,slot))
         self.db.execute('INSERT OR REPLACE INTO level_progression VALUES (?,?,?,?)',
                         (slot,plan.credited_level_points,plan.unspent_skill_points,progression.POLICY_VERSION))
@@ -398,12 +413,11 @@ class Store:
             for position,identifier in enumerate(rage_content.DEFAULT_BAR):
                 if identifier in eligible:
                     self.db.execute('INSERT OR IGNORE INTO tray VALUES (?,?,?)',(slot,position,identifier))
-        # Private authored progression: Enflame is earned at level2. All writes
-        # share the defeat/XP transaction; never replace a user's occupied slot.
-        if level >= 2 and len(record.references) > 1 and record.references[1].raw_08 == b'Fire':
-            import fire_content
-            self.db.execute('INSERT OR IGNORE INTO known_ability VALUES (?,?)', (slot, fire_content.ENFLAME_ID))
-            self.db.execute('INSERT OR IGNORE INTO tray VALUES (?,?,?)', (slot, 2, fire_content.ENFLAME_ID))
+        if power_name==b'Fire':
+            # A new ability goes on the first free button of the six; nothing the player placed moves.
+            new=sorted(plan.new_abilities,key=lambda i:fire_content.numbers()[i]['level'])
+            self.db.executemany('INSERT OR IGNORE INTO tray VALUES (?,?,?)',
+                                [(slot,position,i) for position,i in zip((p for p in range(6) if p not in tray),new)])
 
     def sync_progression(self):
         """Reconcile an existing XP-consistent character once; preserve its tray."""
@@ -412,6 +426,35 @@ class Store:
             self.db.execute('BEGIN IMMEDIATE')
             self.db.execute('INSERT OR IGNORE INTO tutorial_reward VALUES (?,0,0)',(slot,))
             self._sync_tutorial_level(slot)
+
+    def set_level(self, level):
+        """Make the selected character this level (1-30): XP, pools, skill points and its power's abilities."""
+        import avatar_experience
+        from dataclasses import replace
+        import fire_content
+        import hope_power
+        import rage_content
+        if type(level) is not int or not 1 <= level <= avatar_experience.MAX_LEVEL:
+            raise ValueError('invalid level')
+        slot = self._slot()
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            blob = self.db.execute('SELECT selection FROM character WHERE slot=?', (slot,)).fetchone()[0]
+            record = replace(character.read_character_list(bytes(blob)).characters[0], level=level)
+            self.db.execute('UPDATE character SET selection=? WHERE slot=?',
+                            (character.CharacterList(characters=(record,)).encode(), slot))
+            self.db.execute('INSERT INTO tutorial_reward(slot,xp,combat_complete) VALUES (?,?,0) '
+                            'ON CONFLICT(slot) DO UPDATE SET xp=excluded.xp', (slot, avatar_experience.threshold(level)))
+            self.db.execute('DELETE FROM level_progression WHERE slot=?', (slot,))
+            power = record.references[1].raw_08 if len(record.references) > 1 else b''
+            content = {b'Fire': fire_content, b'Rage': rage_content, b'Hope': hope_power}.get(power)
+            if content:
+                keep = {*content.unlocked(level), *content.STARTER_IDS}
+                late = [(slot, i) for i in content.unlocked(avatar_experience.MAX_LEVEL) if i not in keep]
+                self.db.executemany('DELETE FROM known_ability WHERE slot=? AND ability=?', late)
+                self.db.executemany('DELETE FROM tray WHERE slot=? AND ability=?', late)
+            self._sync_tutorial_level(slot)
+            self._fill_pools(slot, level)
 
     def skill_points(self):
         return self.db.execute('SELECT credited,unspent FROM level_progression WHERE slot=?',
@@ -424,7 +467,8 @@ class Store:
             raise ValueError('invalid supercharge pool')
         return current,10000
 
-    def apply_tutorial_actor_hit(self, actor, maximum, damage, all_actors, xp_per_defeat, unlock=None, power_cost=0, cooldown=None, cast=None, cast_at=None):
+    def apply_tutorial_actor_hit(self, actor, maximum, damage, all_actors, xp_per_defeat, unlock=None, power_cost=0, cooldown=None, cast=None, cast_at=None,
+                                 supercharge_gain=0):
         """Atomically damage one authored actor and award its one-time defeat XP.
 
         Main and interest processes share SQLite. A crash or simultaneous attack
@@ -483,6 +527,7 @@ class Store:
                                     (slot, pool.current - power_cost, pool.maximum))
                 self.db.execute('INSERT OR REPLACE INTO tutorial_actor VALUES (?,?,?,?)',
                                 (slot, actor, after, maximum))
+                self._gain_supercharge(slot, supercharge_gain)
             defeated = before > 0 and after == 0
             if defeated:
                 self.db.execute(
@@ -512,20 +557,24 @@ class Store:
                                 (slot, time.time(), cast[0], cast[1], *cast[2], cast[3], cast[4]))
         return before, after, defeated, self.tutorial_rewards()
 
+    def _gain_supercharge(self, slot, amount):
+        if amount:
+            self.db.execute('INSERT OR REPLACE INTO supercharge VALUES (?,?)',
+                            (slot, min(10000, self.supercharge()[0] + amount)))
+
     def apply_tutorial_actor_hits(self, hits, all_actors, xp_per_defeat, power_cost=0, cooldown=None, cast=None, cast_at=None,
-                                  burning_until=None, burning_bonus=0, burning_tick=None, rage_cast=None, rage_tick=None,
-                                  hope_cast=None, hope_combo_step=None):
+                                  rage_cast=None, rage_tick=None, hope_cast=None, hope_combo_step=None, fire_cast=None):
         """Atomically apply one authored AoE activation to multiple tutorial actors."""
         self_cast = isinstance(cast, tuple) and len(cast) == 5 and cast[1] == -1
         # A choreographed Hope move starts without damage; its hits land later, on the impact beat.
-        self_cast = self_cast or (hope_cast is not None and hits == {})
+        self_cast = self_cast or ((hope_cast is not None or fire_cast is not None) and hits == {})
         if rage_cast is not None:
             rage_state.validate(rage_cast,cast_at)
             if cooldown is None or cast is None or cast[0]!=rage_cast or cooldown[0]!=rage_cast:
                 raise ValueError('inconsistent Rage cast')
         if hope_cast is not None:
             hope_power.validate_cast(hope_cast,cast_at)
-            if (rage_cast is not None or rage_tick is not None or burning_tick is not None
+            if (rage_cast is not None or rage_tick is not None
                     or cast is None or cast[0]!=hope_cast
                     or (cooldown is None and (not isinstance(hope_combo_step,hope_combo.Transition)
                                               or hope_combo_step.expected is None))
@@ -542,17 +591,9 @@ class Store:
                 or not isinstance(rage_tick[0],tuple) or len(rage_tick[0])!=5
                 or len(hits)!=1 or rage_tick[0][1] not in hits):
             raise ValueError('invalid Rage tick')
-        if (type(burning_bonus) is not int or not 0 <= burning_bonus <= 1000000
-                or ((burning_until is not None or burning_bonus) and cast_at is None)
-                or (burning_until is not None and (isinstance(burning_until, bool)
-                    or not isinstance(burning_until, (int, float)) or not math.isfinite(burning_until)
-                    or not cast_at < burning_until <= cast_at + 60))
-                or (burning_tick is not None and (not isinstance(burning_tick, tuple) or len(burning_tick) != 3
-                    or type(burning_tick[0]) is not int or burning_tick[0] not in hits
-                    or len(hits) != 1 or cooldown is not None or cast is not None
-                    or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0
-                           for v in burning_tick[1:])))):
-            raise ValueError('invalid tutorial burning state')
+        if fire_cast is not None and (cast is None or cooldown is None or cast[0] != fire_cast[0] or cooldown[0] != fire_cast[0]
+                or any(actor not in all_actors for actor in fire_cast[1])):
+            raise ValueError('inconsistent Fire cast')
         if (not isinstance(hits, dict) or (not hits and not self_cast) or not isinstance(all_actors, dict)
                 or (not all_actors and not self_cast)
                 or type(xp_per_defeat) is not int or not 0 < xp_per_defeat <= 1000000
@@ -589,14 +630,8 @@ class Store:
                 hope_combo.before_cast(self,slot,hope_combo_step)
             if rage_tick is not None and not rage_state.claim_tick(self,slot,*rage_tick):
                 return (),self.tutorial_rewards()
-            if burning_tick is not None:
-                actor, expected, now = burning_tick
-                row = self.db.execute('SELECT expires,next_tick FROM tutorial_burning WHERE slot=? AND actor=?',
-                                      (slot, actor)).fetchone()
-                if row is None or row[1] != expected or now < expected or expected > row[0]:
-                    return (), self.tutorial_rewards()
-                self.db.execute('UPDATE tutorial_burning SET next_tick=? WHERE slot=? AND actor=?',
-                                (expected + 1, slot, actor))
+            if fire_cast is not None:
+                fire_state.before_cast(self, slot, fire_cast[0])
             hit_results = {}
             for actor, damage in hits.items():
                 maximum = all_actors[actor]
@@ -607,11 +642,8 @@ class Store:
                 before = Vitals(int(row[0]), int(row[1])).validate().current if row else maximum
                 if rage_cast is not None:
                     damage=rage_state.damage_for(self,slot,rage_cast,actor,damage,before,maximum,cast_at)
-                if burning_bonus:
-                    burn = self.db.execute('SELECT expires FROM tutorial_burning WHERE slot=? AND actor=?',
-                                           (slot, actor)).fetchone()
-                    if burn is not None and burn[0] > cast_at:
-                        damage += burning_bonus
+                if fire_cast is not None:
+                    damage=fire_state.damage_for(self,slot,fire_cast[0],actor,damage,before,maximum,cast_at)
                 damage, result = combat_roll(damage)
                 after = max(0, before - damage)
                 if after != before:
@@ -636,10 +668,6 @@ class Store:
             for actor, (_, after, maximum) in changes.items():
                 self.db.execute('INSERT OR REPLACE INTO tutorial_actor VALUES (?,?,?,?)',
                                 (slot, actor, after, maximum))
-                if burning_until is not None and after > 0:
-                    self.db.execute('INSERT INTO tutorial_burning VALUES (?,?,?,?) '
-                                    'ON CONFLICT(slot,actor) DO UPDATE SET expires=excluded.expires, next_tick=excluded.next_tick',
-                                    (slot, actor, burning_until, cast_at + 1))
             if defeats:
                 self.db.execute(
                     'INSERT INTO tutorial_reward(slot,xp,combat_complete) VALUES (?,?,0) '
@@ -658,6 +686,15 @@ class Store:
                 self.db.execute('INSERT INTO tutorial_cast(slot,created,ability,actor,x,y,z,primary_asset,secondary_asset) '
                                 'VALUES (?,?,?,?,?,?,?,?,?)',
                                 (slot, time.time(), cast[0], cast[1], *cast[2], cast[3], cast[4]))
+            if changes and cast is not None:
+                import combat_numbers
+                import fire_content
+                self._gain_supercharge(slot, fire_content.numbers().get(cast[0], {}).get('supercharge_gain')
+                                       or combat_numbers.power_gain(power_cost))
+            if fire_cast is not None:
+                identifier, reached, might, share = fire_cast
+                alive = [actor for actor in reached if actor not in changes or changes[actor][1] > 0]
+                fire_state.after_cast(self, slot, identifier, cast_at, alive, might, share)
             if rage_cast is not None:
                 rage_state.after_cast(self,slot,rage_cast,cast_at,changes)
             if hope_cast is not None:
@@ -666,14 +703,6 @@ class Store:
                 hope_combo.commit_cast(self,slot,hope_combo_step)
         ordered = tuple((actor, *changes[actor][:2]) for actor in sorted(changes))
         return ordered, self.tutorial_rewards()
-
-    def pending_burning_ticks(self, now):
-        """Snapshot only; each tick is claimed inside the damage transaction."""
-        if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now) or now < 0:
-            raise ValueError('invalid burning clock')
-        return tuple(self.db.execute('SELECT actor,next_tick FROM tutorial_burning '
-                                     'WHERE slot=? AND next_tick<=? AND next_tick<=expires ORDER BY actor',
-                                     (self._slot(), now)))
 
     def tutorial_rewards(self):
         row = self.db.execute('SELECT xp,combat_complete FROM tutorial_reward WHERE slot=?',
@@ -807,8 +836,7 @@ class Store:
                 u8_1cd=1, u8_344=1, u8_345=1, appearance=starter_appearance(body))
             self.db.execute('INSERT INTO character VALUES (?,?)',
                             (slot, character.CharacterList(characters=(record,)).encode()))
-            self.db.execute('INSERT OR REPLACE INTO vitals VALUES (?,100,100)', (slot,))
-            self.db.execute('INSERT OR REPLACE INTO power VALUES (?,?,?)', (slot, DEFAULT_POWER, DEFAULT_POWER))
+            self._fill_pools(slot, record.level)
             self.db.execute('DELETE FROM location WHERE slot=?', (slot,))
         return slot, record
 
@@ -878,10 +906,10 @@ class Store:
             self.db.execute('INSERT OR REPLACE INTO power VALUES (?,?,?)', (slot, current, pool.maximum))
         return self.power()
 
-    def regenerate_power(self, now, rate=70):
-        """Authored recovery with a durable clock, serialized with cast spending."""
+    def regenerate_power(self, now):
+        """Recovery at the live game's rate with a durable clock, serialized with cast spending."""
         if (isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now)
-                or now < 0 or type(rate) is not int or not 0 < rate <= 1000000):
+                or now < 0):
             raise ValueError('invalid power recovery clock')
         slot = self._slot()
         with self.db:
@@ -895,10 +923,36 @@ class Store:
             steps = int(now - row[0])
             if not steps:
                 return pool
+            import combat_numbers
+            rate = max(1, int(pool.maximum * combat_numbers.get('power_per_second')))
             current = min(pool.maximum, pool.current + min(steps, 30) * rate)
             self.db.execute('INSERT OR REPLACE INTO power VALUES (?,?,?)', (slot, current, pool.maximum))
             self.db.execute('UPDATE power_regen SET updated=? WHERE slot=?', (row[0] + steps, slot))
         return ResourcePool(current, pool.maximum)
+
+    def note_hurt(self, slot, now):
+        """The player was hit: health recovers slowly for a while (inside the caller's transaction)."""
+        self.db.execute('INSERT OR REPLACE INTO health_regen VALUES (?,?,?)', (slot, now, now))
+
+    def regenerate_health(self, now):
+        """Recover health for the whole seconds since the last call; a defeated player stays down."""
+        import combat_numbers
+        slot = self._slot()
+        row = self.db.execute('SELECT updated,hurt FROM health_regen WHERE slot=?', (slot,)).fetchone()
+        if row is not None and row[0] <= now < row[0] + 1:
+            return
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            row = self.db.execute('SELECT updated,hurt FROM health_regen WHERE slot=?', (slot,)).fetchone()
+            if row is None or now < row[0]:
+                self.db.execute('INSERT OR REPLACE INTO health_regen VALUES (?,?,?)', (slot, now, row[1] if row else 0))
+                return
+            steps = int(now - row[0])
+            fighting = now - row[1] < combat_numbers.get('combat_seconds')
+            share = combat_numbers.get('health_per_second_in_combat' if fighting else 'health_per_second')
+            self.db.execute('UPDATE vitals SET current=min(maximum,current+?) WHERE slot=? AND current>0',
+                            (min(steps, 30) * max(1, int(self.vitals().maximum * share)), slot))
+            self.db.execute('UPDATE health_regen SET updated=? WHERE slot=?', (row[0] + steps, slot))
 
     def vitals(self):
         row = self.db.execute('SELECT current,maximum FROM vitals WHERE slot=?', (self._slot(),)).fetchone()

@@ -23,6 +23,10 @@ So this is two things:
 2. [Download DCUO Rebirth](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/releases/latest) for Windows or Linux and extract the whole folder.
 3. Open `dcuo-rebirth` and hit **Play**. It starts a server on your PC and drops you into character select.
 
+After that it keeps itself up to date: when there's a new version, hit **Update** in the corner. Your characters and settings stay. If you modded the server, your copy is kept in `my-server`.
+
+**In game, hit F9 (or click both sticks) for the dev menu:** warp anywhere, set your level, god mode. Controllers work in the launcher too.
+
 Windows will warn you because the app isn't signed: **More info**, then **Run anyway**. If the server won't let you in, your DCUO patch may be one I haven't tested. [Tell me](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=problem.yml).
 
 ## What's in right now
@@ -39,7 +43,7 @@ Every power is unlocked in the character creator. **Only three of the fifteen ac
 | --- | :-: | --- |
 | Rage | 🟡 | 24 abilities cast. Numbers, combos and tank role are unfinished. |
 | Ice | 🟡 | 5 cast: Snowball, Reflection, Frost Slam, Resonating Gale, Ice Boulder Strike. |
-| Fire | 🟡 | 3 of 26: Enflame, Flashpoint, Detonate. |
+| Fire | 🟡 | All 26 are in with real numbers, but most haven't been checked in game yet. |
 | Gadgets, Mental, Nature, Sorcery | ❌ | You can pick them, but nothing casts. |
 | Atomic, Celestial, Earth, Electricity, Light, Munitions, Quantum, Water | ❌ | Same. |
 
@@ -48,10 +52,10 @@ Every power is unlocked in the character creator. **Only three of the fifteen ac
 | | | |
 | --- | :-: | --- |
 | Brainiac's ship | ✅ | All 23 steps, heroes only. You leave around level 4. |
-| Grodd's Lab | ✅ | Start to finish, but it gives no mission XP yet. |
-| Leveling past the tutorial | ❌ | Only the ship gives real XP, so you're stuck around level 4. |
-| Health, power and damage per level | 🟡 | Placeholder numbers. Skill points don't do anything. |
-| Metropolis | 🟡 | About 1,300 NPCs and objects are there. No missions. |
+| Grodd's Lab | ✅ | Start to finish: every console, The Flash, the teleporter out, and the real mission XP. |
+| Leveling past the tutorial | ❌ | The ship and Grodd's Lab give XP. After that there's nothing to level on, except the dev menu. |
+| Health, power and damage per level | 🟡 | Real health and power for every level. Skill points don't do anything. |
+| Metropolis and the police station | 🟡 | Everyone's there, about 2,500 NPCs and objects, but they just stand around. The missions from the station to Grodd are recorded and up next. |
 | Gotham, Watchtower, Hall of Doom | ❌ | |
 | Villain story | ❌ | |
 
@@ -68,7 +72,7 @@ Every power is unlocked in the character creator. **Only three of the fifteen ac
 
 ## How to help
 
-**Play DCUO and record it.** The server can only copy what we've seen the real game do, so recordings are the thing we need most. Any level, any content, any patch.
+**Play DCUO and record it.** The server can only copy what we've seen the real game do, so recordings are the thing we need most. Any level, any content.
 
 Open the **Record** tab, hit Record, then play like normal. When you're done, hit Stop and send it if you want to. Your login, chat, mail, friends, league and every player name are wiped before the file is saved, and nothing uploads by itself.
 
@@ -106,10 +110,12 @@ After Hope I'd like to try **Experimental Serums** (Venom, tank) and maybe **Sha
 | [`server/`](server) | The server, in plain Python. `serve.py` starts it, `game_replay.py` runs the game side, and each power has a `_content` and a `_combat` file. |
 | [`server/world/`](server/world) | Missions, NPCs, abilities and zones as data. |
 | [`app/`](app) | The launcher and recorder, in Rust. |
+| [`crates/ingame/`](crates/ingame) | Controller support and the dev menu, loaded into the game. |
+| [`crates/look/`](crates/look) | The look both of them share. |
 | [`crates/dcuo-net/`](crates/dcuo-net) | Reads DCUO's network protocol. |
 | [`docs/recording-format.md`](docs/recording-format.md) | How to read a recording. |
 
-`cargo build --release` builds the app, and `./bundle.sh out` makes the full download.
+`cargo build --release -p dcuo-rebirth` builds the app, and `./bundle.sh out` makes the full download. That one needs [uv](https://docs.astral.sh/uv/), mingw-w64 and `rustup target add x86_64-pc-windows-gnu`. On Linux you also need the libudev headers.
 
 The code is [MIT](LICENSE). The recordings are [CC0](docs/DATA.md), so do whatever you want with them.
 

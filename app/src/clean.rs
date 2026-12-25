@@ -49,6 +49,46 @@ const SOCIAL: [(u32, u32); 14] = [
     (0x102a_0019, 0x102a_0032), // match groups, challenges and votes
 ];
 
+/// Game messages from here on got other numbers on December 1, 2026.
+const RENUMBERED: u32 = 0x100e_0257;
+
+/// How a version of the game numbers its messages. The lists above only mean something for these two.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Numbering {
+    October,
+    December,
+}
+
+impl Numbering {
+    /// Looks at which message numbers the game program knows. `None` for a version with others.
+    pub fn of(exe: &[u8]) -> Option<Self> {
+        // Every message has a function that only returns its number: mov eax, number; ret.
+        let numbers: BTreeSet<u32> = exe.windows(6).filter(|w| w[0] == 0xb8 && w[4] == 0x10 && w[5] == 0xc3)
+            .map(|w| u32::from_le_bytes([w[1], w[2], w[3], w[4]])).collect();
+        let family = |f: u16| {
+            let mut of = numbers.range((f as u32) << 16..=(f as u32) << 16 | 0xffff);
+            (of.clone().count(), of.next_back().map_or(0, |n| n & 0xffff))
+        };
+        if [WORLD, STATE, MATCH, LOGIN, DEFINITIONS].map(family) != [(17, 0x12), (4, 5), (52, 0x37), (45, 0x33), (2, 1)] {
+            return None;
+        }
+        match family(GAME) {
+            (589, 0x269) => Some(Self::October),
+            (618, 0x28d) => Some(Self::December),
+            _ => None,
+        }
+    }
+
+    /// Whether anyone has worked out what this message is. December added some in the middle and at the end.
+    fn knows(self, kind: u32) -> bool {
+        let known: &[(u32, u32)] = match self {
+            Self::October => &[(RENUMBERED, 0x100e_0269)],
+            Self::December => &[(0x100e_0263, 0x100e_0268), (0x100e_026b, 0x100e_0277)],
+        };
+        kind >> 16 != GAME as u32 || kind < RENUMBERED || known.iter().any(|(a, b)| (*a..=*b).contains(&kind))
+    }
+}
+
 pub struct Message {
     pub time: f64,
     pub flow: u8,
@@ -77,6 +117,7 @@ struct Flow {
 /// Collects packets as they are read, then cleans them all together.
 pub struct Cleaner {
     cipher: Cipher,
+    numbering: Numbering,
     flows: HashMap<(SocketAddrV4, SocketAddrV4), Flow>,
 }
 
@@ -88,8 +129,8 @@ pub fn is_connect(data: &[u8]) -> bool {
 }
 
 impl Cleaner {
-    pub fn new(cipher: Cipher) -> Self {
-        Self { cipher, flows: HashMap::new() }
+    pub fn new(cipher: Cipher, numbering: Numbering) -> Self {
+        Self { cipher, numbering, flows: HashMap::new() }
     }
 
     pub fn packet(&mut self, d: Datagram) {
@@ -133,7 +174,7 @@ impl Cleaner {
         let mut flows: Vec<Flow> = self.flows.into_values()
             .filter(|f| f.messages.len() > f.undecodable).collect();
         flows.sort_by(|a, b| a.messages[0].0.total_cmp(&b.messages[0].0));
-        let private = Private::learn(&flows);
+        let private = Private::learn(&flows, self.numbering);
         for (id, flow) in flows.into_iter().enumerate() {
             for (time, outgoing, data) in flow.messages {
                 match private.reason(flow.login, outgoing, &data) {
@@ -155,6 +196,7 @@ pub fn build_id(exe: &[u8]) -> String {
 
 /// What must not leave the computer: exact values learned from the dropped parts, and general patterns.
 struct Private {
+    numbering: Numbering,
     values: Option<Regex>,
     patterns: Regex,
     /// Whether the recording showed who was playing. It doesn't when it started in the middle of a session.
@@ -162,7 +204,7 @@ struct Private {
 }
 
 impl Private {
-    fn learn(flows: &[Flow]) -> Self {
+    fn learn(flows: &[Flow], numbering: Numbering) -> Self {
         let mut found = BTreeSet::new();
         let mut knows_player = false;
         for flow in flows {
@@ -187,9 +229,10 @@ impl Private {
                     }
                     _ => {}
                 }
-                for (id, data) in spawn::spawns(m).into_iter().flatten().flatten() {
-                    if id == spawn::PLAYER_COMPONENT {
-                        found.extend(fields(&data, 4));
+                for parts in spawn::spawns(m).into_iter().flatten() {
+                    if let Some((_, data)) = parts.iter().find(|(id, _)| *id == spawn::PLAYER_COMPONENT) {
+                        found.extend(fields(data, 4));
+                        found.extend(spawn::display_name(&parts).map(<[u8]>::to_vec));
                     }
                 }
             }
@@ -197,6 +240,7 @@ impl Private {
         let list: Vec<String> = found.iter().filter(|v| v.iter().any(|b| *b != 0)).map(|v| literal(v)).collect();
         let build = |p: &str| RegexBuilder::new(p).unicode(false).case_insensitive(true).size_limit(64 << 20).build();
         Self {
+            numbering,
             values: (!list.is_empty()).then(|| build(&list.join("|")).expect("escaped values always compile")),
             // Email addresses, Steam ids and network addresses.
             patterns: build(r"[a-z0-9._%+-]{2,}@[a-z0-9-]+\.[a-z]{2,}|7656119[0-9]{10}|\b[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\b")
@@ -212,6 +256,9 @@ impl Private {
         }
         if ![WORLD, STATE, GAME, MATCH, DEFINITIONS].contains(&family) {
             return Some("chat, mail, friends, leagues and reports");
+        }
+        if !self.numbering.knows(kind) {
+            return Some("messages this patch added, to be safe");
         }
         if kind == OWN_CHARACTER {
             return Some("your character sheet");
@@ -292,8 +339,12 @@ mod tests {
 
     /// Feeds messages through real packets: (server port, outgoing, plain message).
     fn run(messages: &[(u16, bool, &[u8])]) -> Cleaned {
+        run_as(Numbering::October, messages)
+    }
+
+    fn run_as(numbering: Numbering, messages: &[(u16, bool, &[u8])]) -> Cleaned {
         let cipher = Cipher::new(KEY);
-        let mut cleaner = Cleaner::new(Cipher::new(KEY));
+        let mut cleaner = Cleaner::new(Cipher::new(KEY), numbering);
         let client: SocketAddrV4 = "192.168.1.9:4000".parse().unwrap();
         let mut seq: HashMap<(u16, bool), u16> = HashMap::new();
         for (i, (port, outgoing, plain)) in messages.iter().enumerate() {
@@ -351,6 +402,61 @@ mod tests {
         assert_eq!(clean.dropped.values().sum::<usize>(), cases.len() - 2);
     }
 
+    /// Every message number, with a body that gives nothing away by itself: only its number can get it dropped.
+    #[test]
+    fn numbers_nobody_knows_are_dropped() {
+        for (numbering, unknown) in [
+            (Numbering::October, vec![0x026a..=0x02ff]),
+            (Numbering::December, vec![0x0257..=0x0262, 0x0269..=0x026a, 0x0278..=0x02ff]),
+        ] {
+            let all: Vec<Vec<u8>> = (0x0250..=0x02ffu32).map(|n| message(0x100e_0000 | n, b"\0\x01Someone Else\0")).collect();
+            let clean = run_as(numbering, &all.iter().map(|m| (9000, false, &m[..])).collect::<Vec<_>>());
+            let kept: Vec<u32> = clean.messages.iter().map(|m| wire::be32(&m.data, 0).unwrap() & 0xffff).collect();
+            let expected: Vec<u32> = (0x0250..=0x02ff).filter(|n| !unknown.iter().any(|r| r.contains(n))).collect();
+            assert_eq!(kept, expected, "{numbering:?}");
+        }
+    }
+
+    #[test]
+    fn private_things_never_come_out_of_a_december_recording() {
+        let play = message(PLAY_REQUEST, b"A\x1bNight Heron7\0");
+        let join = message(0x100e_0005, b"\x11\x12\0\0\0\0\0\0\0\0\x021.");
+        let talk = message(0x100e_026c, b"Superman: Brainiac is here.");
+        let cases = [
+            (7777, true, message(LOGIN_REQUEST, b"\x87\x4f\0\0\x02\x10SESSIONID1234567STEAM")), (7777, true, play),
+            (9000, true, message(GAME_CONNECT, b"SESSIONID1234567")),
+            (9000, false, join.clone()), (9000, false, talk.clone()),
+            // The longer join answer with the session id or the name in its new part.
+            (9000, false, message(0x100e_0005, b"\x11\x12\0\0\0\0\0\0\0\0\x10SESSIONID1234567")),
+            (9000, false, message(0x100e_0005, b"\x11\x12\0\0\0\0\0\0\0\0N\0i\0g\0h\0t\0 \0H\0e\0r\0o\0n\0")),
+            (9000, false, message(0x100e_026c, b"Superman: Well done, Night Heron.")),
+            (9000, false, message(0x100e_025e, b"numbers October used for talking")),
+            (9000, true, message(0x100e_026e, b"typed words")),
+            (9000, false, message(0x100e_0280, b"nobody knows")),
+            (9000, false, message(0x100e_0113, b"trade")),
+        ];
+        let clean = run_as(Numbering::December, &cases.iter().map(|(p, o, m)| (*p, *o, &m[..])).collect::<Vec<_>>());
+        assert_eq!(clean.messages.iter().map(|m| &m.data).collect::<Vec<_>>(), [&join, &talk]);
+    }
+
+    #[test]
+    fn a_game_with_other_messages_is_not_guessed_at() {
+        // One function for each number, in the amounts a version has.
+        let program = |game: u32, last: u32| {
+            let mut out = Vec::new();
+            for (family, count, last) in [(WORLD, 17, 0x12), (STATE, 4, 5), (MATCH, 52, 0x37), (LOGIN, 45, 0x33), (DEFINITIONS, 2, 1), (GAME, game, last)] {
+                for n in (0..count - 1).chain([last]) {
+                    out.extend([0xb8].into_iter().chain(((family as u32) << 16 | n).to_le_bytes()).chain([0xc3, 0xcc]));
+                }
+            }
+            out
+        };
+        assert_eq!(Numbering::of(&program(589, 0x269)), Some(Numbering::October));
+        assert_eq!(Numbering::of(&program(618, 0x28d)), Some(Numbering::December));
+        assert_eq!(Numbering::of(&program(619, 0x28e)), None);
+        assert_eq!(Numbering::of(b"not a game"), None);
+    }
+
     /// Started in the middle of a session, a recording never shows the player's name, so it can't be searched for.
     #[test]
     fn a_name_that_was_never_learned_does_not_slip_through() {
@@ -373,7 +479,7 @@ mod tests {
 
     #[test]
     fn other_traffic_is_ignored() {
-        let mut cleaner = Cleaner::new(Cipher::new(KEY));
+        let mut cleaner = Cleaner::new(Cipher::new(KEY), Numbering::October);
         for i in 0..50u8 {
             cleaner.packet(Datagram {
                 time: 0.0,
