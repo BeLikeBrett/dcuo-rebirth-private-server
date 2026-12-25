@@ -44,7 +44,8 @@ impl Appear {
         if used != packed.len() || count > MOST_PARTS {
             return None;
         }
-        let parts = (0..count).map(|_| Some((r.signed()?, r.blob()?.to_vec()))).collect::<Option<Vec<_>>>()?;
+        let mut parts = (0..count).map(|_| Some((r.signed()?, r.blob()?.to_vec()))).collect::<Option<Vec<_>>>()?;
+        parts.sort_by_key(|p| p.0);
         let since = r.unsigned()?;
         (r.rest.is_empty() && parts.is_sorted_by(|a, b| a.0 < b.0)).then_some(Self { number, key, parts, since })
     }
