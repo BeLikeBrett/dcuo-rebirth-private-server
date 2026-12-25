@@ -59,6 +59,11 @@ impl<'a> Read<'a> {
         Self { rest: data }
     }
 
+    /// What has not been read yet.
+    pub fn rest(&self) -> &'a [u8] {
+        self.rest
+    }
+
     pub fn raw(&mut self, size: usize) -> Option<&'a [u8]> {
         let (now, rest) = self.rest.split_at_checked(size)?;
         self.rest = rest;

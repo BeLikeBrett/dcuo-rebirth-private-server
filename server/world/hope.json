@@ -1,0 +1,346 @@
+{
+ "about": [
+  "Hope, this server's own power (the Blue Lantern idea). Everything about it is in this list.",
+  "creator: its line in the hero creator, which looks like the line of the power named by styled_on. id is the hero's power in the player file; runs_as is the power the game is told, because it has no bars for a power it does not know.",
+  "powers: the abilities, each from its level. name, icon and text are what the game shows.",
+  "cost, cooldown_ms, reach, damage, heal_fraction (of the hero's most health) and marks (leaves Hope Mark on who survives) are the rules.",
+  "animation_key is the move the hero makes. caster_fx and target_fx are the effects; effect_seconds is how long they stay, effect_delay when they start.",
+  "layers are more effects, each after so many seconds on self or target. aura lasts for the whole move.",
+  "impact: seconds until the damage lands. area: also hits everybody this close to the hero. beat: seconds before the next combo button counts.",
+  "combo: the moves that follow an ability, in order, each with the button it wants (tap or hold of melee). A move has the icon of its ability.",
+  "combo_rules: the seconds a combo stays open (window), the least between two buttons, and which weapon moves count as a tap, a hold or a ranged attack.",
+  "starter: what a new hero has on its bar. ring: the glow on the hand. mark_seconds: how long Hope Mark stays. hint: what the ship's hint card says the first ability does."
+ ],
+ "creator": {
+  "id": 7700001,
+  "runs_as": 1992462,
+  "styled_on": "Light",
+  "name": "Hope",
+  "description": "Hope prototype<br><br>Strike with blue constructs, mark a foe for 12 seconds, and restore your own health.<br>Three abilities unlock at levels 1, 2 and 3.<br>Melee follow-up combos extend the first two powers.<br>Group healing, shields and Hope Burns Bright are still in development.",
+  "order": 125,
+  "preview_animation": "ATTACKRINGABILITYSELF01",
+  "preview_effect": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_GLOWY_RING",
+  "react_animation": "REACTROOTSHAKE01",
+  "select_effect": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_GLOWY_RING"
+ },
+ "ring": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_GLOWY_RING",
+ "mark_seconds": 12,
+ "starter": [15990785],
+ "hint": "deal 220 base damage to one enemy within 25 units and apply Hope Mark for 12 seconds if it survives. Costs 200 Power; cooldown 3 seconds. Tap Melee then Hold Melee for a palm/slam combo within 6 units (90 / 170 base damage), with no extra Power cost. Mark detonation is unfinished.",
+ "combo_rules": {
+  "window": 3.5,
+  "least_between": 0.3,
+  "taps": [242259, 242278, 242297],
+  "holds": [501906],
+  "ranged": [519868, 519884, 519900, 2259840]
+ },
+ "powers": [
+  {
+   "identifier": 15990785,
+   "name": "Pacifying Strike",
+   "icon": "DUIICONS171.UIICONS171#56",
+   "level": 1,
+   "cost": 200,
+   "cooldown_ms": 3000,
+   "reach": 25.0,
+   "damage": 220,
+   "heal_fraction": 0,
+   "marks": true,
+   "animation_key": 690963,
+   "caster_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_HEAVY_IMPACT"],
+   "target_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_LANTERN_FIELD"],
+   "text": "Strike one enemy with blue light. Base damage: 220. Range: 25 units. Applies Hope Mark for 12 seconds if the target survives.<br><br>Power: 200. Cooldown: 3 seconds. Damage rolls can vary.<br>Combo: Tap Melee for a radiant palm (90 base damage), then Hold Melee for a construct slam (170). Follow-ups have 6-unit reach and cost no extra Power.<br>Prototype: knockdown and mark detonation are unfinished.",
+   "effect_seconds": 2.0,
+   "effect_delay": 0.45,
+   "layers": [],
+   "aura": "",
+   "beat": 0.0,
+   "impact": 0.0,
+   "area": 0.0,
+   "combo": [
+    {
+     "button": "tap",
+     "identifier": 15991041,
+     "name": "Radiant Palm",
+     "level": 1,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 6.0,
+     "damage": 90,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 503896,
+     "caster_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_IMPACT_HAND"],
+     "target_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_IMPACT_HAND"],
+     "text": "Pacifying Strike combo: radiant palm, 90 base damage.",
+     "effect_seconds": 2.0,
+     "effect_delay": 0.3,
+     "layers": [],
+     "aura": "",
+     "beat": 0.0,
+     "impact": 0.0,
+     "area": 0.0
+    },
+    {
+     "button": "hold",
+     "identifier": 15991042,
+     "name": "Construct Slam",
+     "level": 1,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 6.0,
+     "damage": 170,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 1012686,
+     "caster_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_HEAVY_IMPACT"],
+     "target_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_HEAVY_IMPACT"],
+     "text": "Pacifying Strike combo: heavy construct impact, 170 base damage.",
+     "effect_seconds": 2.0,
+     "effect_delay": 0.5,
+     "layers": [],
+     "aura": "",
+     "beat": 0.0,
+     "impact": 0.0,
+     "area": 0.0
+    }
+   ]
+  },
+  {
+   "identifier": 15990786,
+   "name": "Resolute Assault",
+   "icon": "DUIICONS171.UIICONS171#06",
+   "level": 2,
+   "cost": 100,
+   "cooldown_ms": 1500,
+   "reach": 6.0,
+   "damage": 60,
+   "heal_fraction": 0,
+   "marks": false,
+   "animation_key": 3165347,
+   "caster_fx": ["DCFXHOPE_COMBAT01.HOPE_CLAWS"],
+   "target_fx": [],
+   "text": "Leap at a foe with claws of blue light and ignite an aura of hope. Base damage: 60 to one enemy. Range: 6 units.<br><br>Power: 100. Cooldown: 1.5 seconds. Damage rolls can vary.<br>Combo: Tap Melee for Chain Lash (35), Tap Melee for Relentless Saw (40), Tap Melee for Hands of Hope (45), then Hold Melee for Dawn of Hope: leap and slam, 150 base damage to every enemy within 8 units. Follow-ups cost no extra Power.<br>Prototype: Hope Burns Bright is unfinished.",
+   "effect_seconds": 5.0,
+   "effect_delay": 0.0,
+   "layers": [
+    {
+     "after": 0.0,
+     "on": "self",
+     "effect": "DCFXHOPE_COMBAT01.HOPE_CLAWS"
+    },
+    {
+     "after": 0.55,
+     "on": "self",
+     "effect": "DCFXHOPE_COMBAT01.HOPE_STRIKE_HIGH"
+    },
+    {
+     "after": 0.55,
+     "on": "target",
+     "effect": "DCFXENVUNI_DLC9_SPECOPS.SAINT_WALKER_PURGE_IMPACT"
+    },
+    {
+     "after": 0.55,
+     "on": "target",
+     "effect": "DCFXHOPE_COMBAT01.HOPE_HIT"
+    }
+   ],
+   "aura": "DCFXENVUNI_DLC9_RAID.BLUE_LANTERN_BUFF_CIRCLE",
+   "beat": 1.05,
+   "impact": 0.55,
+   "area": 0.0,
+   "combo": [
+    {
+     "button": "tap",
+     "identifier": 15991297,
+     "name": "Chain Lash",
+     "level": 2,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 7.0,
+     "damage": 35,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 3374086,
+     "caster_fx": ["DCFXHOPE_COMBAT01.HOPE_WHIP_THRASH"],
+     "target_fx": [],
+     "text": "Resolute Assault combo: whirling chains of light, 35 base damage.",
+     "effect_seconds": 5.0,
+     "effect_delay": 0.0,
+     "layers": [
+      {
+       "after": 0.0,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_WHIP_THRASH"
+      },
+      {
+       "after": 0.38,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_STRIKE_LOW"
+      },
+      {
+       "after": 0.62,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_STRIKE_LOW"
+      },
+      {
+       "after": 0.4,
+       "on": "target",
+       "effect": "DCFXENVUNI_DLC9_SPECOPS.SAINT_WALKER_PURGE_IMPACT"
+      },
+      {
+       "after": 0.4,
+       "on": "target",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_HIT"
+      }
+     ],
+     "aura": "DCFXENVUNI_DLC9_RAID.BLUE_LANTERN_BUFF_CIRCLE",
+     "beat": 0.85,
+     "impact": 0.4,
+     "area": 0.0
+    },
+    {
+     "button": "tap",
+     "identifier": 15991298,
+     "name": "Relentless Saw",
+     "level": 2,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 7.0,
+     "damage": 40,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 3374091,
+     "caster_fx": ["DCFXHOPE_COMBAT01.HOPE_CHAINSAW"],
+     "target_fx": [],
+     "text": "Resolute Assault combo: a construct chainsaw brought down hard, 40 base damage.",
+     "effect_seconds": 5.0,
+     "effect_delay": 0.0,
+     "layers": [
+      {
+       "after": 0.0,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_CHAINSAW"
+      },
+      {
+       "after": 0.7,
+       "on": "target",
+       "effect": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_HEAVY_IMPACT"
+      },
+      {
+       "after": 0.7,
+       "on": "target",
+       "effect": "DCFXENVUNI_DLC9_SPECOPS.SAINT_WALKER_PURGE_IMPACT"
+      }
+     ],
+     "aura": "DCFXENVUNI_DLC9_RAID.BLUE_LANTERN_BUFF_CIRCLE",
+     "beat": 1.15,
+     "impact": 0.7,
+     "area": 0.0
+    },
+    {
+     "button": "tap",
+     "identifier": 15991299,
+     "name": "Hands of Hope",
+     "level": 2,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 7.0,
+     "damage": 45,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 568206,
+     "caster_fx": ["DCFXHOPE_COMBAT01.HOPE_HAND_CLAP"],
+     "target_fx": [],
+     "text": "Resolute Assault combo: two giant hands clap shut on the foe, 45 base damage.",
+     "effect_seconds": 5.0,
+     "effect_delay": 0.0,
+     "layers": [
+      {
+       "after": 0.0,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_HAND_CLAP"
+      },
+      {
+       "after": 0.56,
+       "on": "target",
+       "effect": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_HEAVY_IMPACT"
+      }
+     ],
+     "aura": "DCFXENVUNI_DLC9_RAID.BLUE_LANTERN_BUFF_CIRCLE",
+     "beat": 1.05,
+     "impact": 0.56,
+     "area": 0.0
+    },
+    {
+     "button": "hold",
+     "identifier": 15991300,
+     "name": "Dawn of Hope",
+     "level": 2,
+     "cost": 0,
+     "cooldown_ms": 0,
+     "reach": 8.0,
+     "damage": 150,
+     "heal_fraction": 0,
+     "marks": false,
+     "animation_key": 1287010,
+     "caster_fx": ["DCFXICOHRO_SNTWALKER_COMBAT01.SW_SUPERCHARGE"],
+     "target_fx": [],
+     "text": "Resolute Assault finisher: slam down and let hope bloom, 150 base damage around you.",
+     "effect_seconds": 2.4,
+     "effect_delay": 0.0,
+     "layers": [
+      {
+       "after": 0.0,
+       "on": "self",
+       "effect": "DCFXICOHRO_SNTWALKER_COMBAT01.SW_SUPERCHARGE"
+      },
+      {
+       "after": 0.7,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_SPIKES"
+      },
+      {
+       "after": 0.7,
+       "on": "self",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_DAWN"
+      },
+      {
+       "after": 0.75,
+       "on": "target",
+       "effect": "DCFXHOPE_COMBAT01.HOPE_HIT"
+      }
+     ],
+     "aura": "DCFXENVUNI_EP49_SOLO.DCFXG_BLUE_LANTERN_LANDING",
+     "beat": 0.0,
+     "impact": 0.75,
+     "area": 8.0
+    }
+   ]
+  },
+  {
+   "identifier": 15990787,
+   "name": "Guiding Light",
+   "icon": "DUIICONS171.UIICONS171#19",
+   "level": 3,
+   "cost": 250,
+   "cooldown_ms": 500,
+   "reach": 0.0,
+   "damage": 0,
+   "heal_fraction": 0.3,
+   "marks": false,
+   "animation_key": 899675,
+   "caster_fx": ["DCFXNPCGEN_BLUE_LIGHT_COMBAT01.BL_HEAL"],
+   "target_fx": [],
+   "text": "Restore up to 30% of your maximum health, limited by missing health. Heals only you.<br><br>Power: 250. Cooldown: 0.5 seconds.<br>Prototype: ally healing and Afterglow are unfinished.",
+   "effect_seconds": 2.0,
+   "effect_delay": 0.0,
+   "layers": [],
+   "aura": "",
+   "beat": 0.0,
+   "impact": 0.0,
+   "area": 0.0,
+   "combo": []
+  }
+ ]
+}

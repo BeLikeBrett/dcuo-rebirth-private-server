@@ -7,15 +7,17 @@ use std::cell::Cell;
 use std::ffi::{c_void, CStr};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicUsize, Ordering::Relaxed};
+use std::sync::OnceLock;
 use windows::core::Interface;
 use windows::Win32::Graphics::Direct3D9::{IDirect3DDevice9, IDirect3DSwapChain9};
 use windows_sys::core::{BOOL, GUID, HRESULT};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows_sys::Win32::Devices::HumanInterfaceDevice::{DI8DEVTYPE_1STPERSON, DI8DEVTYPE_JOYSTICK, DIDEVICEINSTANCEW};
 use windows_sys::Win32::System::Diagnostics::Debug::{IMAGE_DIRECTORY_ENTRY_IMPORT, IMAGE_NT_HEADERS64};
-use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleA, GetModuleHandleW, GetProcAddress};
 use windows_sys::Win32::System::Memory::{VirtualProtect, PAGE_EXECUTE_READWRITE};
 use windows_sys::Win32::System::SystemServices::{IMAGE_DOS_HEADER, IMAGE_IMPORT_BY_NAME, IMAGE_IMPORT_DESCRIPTOR};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_F9;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_CAPITAL, VK_F9, VK_NUMLOCK, VK_SCROLL};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 /// Whether the menu is on screen. The game gets no keys, clicks or controller while it is.
@@ -23,7 +25,7 @@ pub static OPEN: AtomicBool = AtomicBool::new(false);
 pub static WINDOW: AtomicIsize = AtomicIsize::new(0);
 
 /// The original functions, by number.
-static ORIGINAL: [AtomicUsize; 8] = [const { AtomicUsize::new(0) }; 8];
+static ORIGINAL: [AtomicUsize; 9] = [const { AtomicUsize::new(0) }; 9];
 const CREATE_D3D: usize = 0;
 const CREATE_DEVICE: usize = 1;
 const PRESENT: usize = 2;
@@ -32,6 +34,7 @@ const SET_CURSOR: usize = 4;
 const CLIP_CURSOR: usize = 5;
 const CREATE_INPUT: usize = 6;
 const INPUT_DEVICE: usize = 7;
+const INPUT_DEVICES: usize = 8;
 static MOUSE_STATE: AtomicUsize = AtomicUsize::new(0);
 static MOUSE_DATA: AtomicUsize = AtomicUsize::new(0);
 static WINDOW_PROC: AtomicUsize = AtomicUsize::new(0);
@@ -83,9 +86,13 @@ unsafe fn import(library: &str, function: &CStr, new: usize, original: &AtomicUs
     }
 }
 
+/// With or without the menu.
+pub unsafe fn install_input() {
+    import("dinput8.dll", c"DirectInput8Create", create_input as *const () as usize, &ORIGINAL[CREATE_INPUT]);
+}
+
 pub unsafe fn install() {
     import("d3d9.dll", c"Direct3DCreate9", create_d3d as *const () as usize, &ORIGINAL[CREATE_D3D]);
-    import("dinput8.dll", c"DirectInput8Create", create_input as *const () as usize, &ORIGINAL[CREATE_INPUT]);
     import("user32.dll", c"SetCursorPos", set_cursor as *const () as usize, &ORIGINAL[SET_CURSOR]);
     import("user32.dll", c"ClipCursor", clip_cursor as *const () as usize, &ORIGINAL[CLIP_CURSOR]);
 }
@@ -159,6 +166,9 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, w: WPARAM, l: 
         }
         return 0;
     }
+    if is_made_up(message, w) {
+        return 0;
+    }
     if OPEN.load(Relaxed) {
         match message {
             WM_KEYDOWN | WM_SYSKEYDOWN | WM_CHAR => {
@@ -198,8 +208,28 @@ unsafe extern "system" fn create_input(instance: *mut c_void, version: u32, id: 
     let result = original!(ORIGINAL[CREATE_INPUT], fn(*mut c_void, u32, *const GUID, *mut *mut c_void, *mut c_void) -> HRESULT)(instance, version, id, out, outer);
     if result >= 0 && !out.is_null() && !(*out).is_null() {
         table(*out, 3, input_device as *const () as usize, &ORIGINAL[INPUT_DEVICE]);
+        table(*out, 4, input_devices as *const () as usize, &ORIGINAL[INPUT_DEVICES]);
     }
     result
+}
+
+type EachDevice = unsafe extern "system" fn(*const DIDEVICEINSTANCEW, *mut c_void) -> BOOL;
+
+struct Asked {
+    each: EachDevice,
+    theirs: *mut c_void,
+}
+
+/// The game also looks for joysticks here. It would find the same controller a second time, with its motion sensors or
+/// triggers taken for a stick that is always held: the character runs or turns by itself. Controllers only come through pad.rs.
+unsafe extern "system" fn input_devices(this: *mut c_void, class: u32, each: EachDevice, theirs: *mut c_void, flags: u32) -> HRESULT {
+    let mut asked = Asked { each, theirs };
+    original!(ORIGINAL[INPUT_DEVICES], fn(*mut c_void, u32, EachDevice, *mut c_void, u32) -> HRESULT)(this, class, no_controllers, (&raw mut asked).cast(), flags)
+}
+
+unsafe extern "system" fn no_controllers(device: *const DIDEVICEINSTANCEW, asked: *mut c_void) -> BOOL {
+    let asked = &*asked.cast::<Asked>();
+    if (DI8DEVTYPE_JOYSTICK..=DI8DEVTYPE_1STPERSON).contains(&((*device).dwDevType & 0xff)) { 1 } else { (asked.each)(device, asked.theirs) }
 }
 
 unsafe extern "system" fn input_device(this: *mut c_void, id: *const GUID, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT {
@@ -211,8 +241,37 @@ unsafe extern "system" fn input_device(this: *mut c_void, id: *const GUID, out: 
     result
 }
 
+unsafe fn on_wine() -> bool {
+    static WINE: OnceLock<bool> = OnceLock::new();
+    *WINE.get_or_init(|| GetProcAddress(GetModuleHandleA(c"ntdll.dll".as_ptr().cast()), c"wine_get_version".as_ptr().cast()).is_some())
+}
+
+/// Wine takes some pointer jumps of the desktop, such as a window changing size, for a movement of tens of thousands: the
+/// place on the screen instead of the distance. No hand moves a mouse that far between two frames.
+unsafe fn is_nonsense(distance: i32) -> bool {
+    distance.unsigned_abs() > 3000 && on_wine()
+}
+
+/// When the desktop has Num Lock on and Wine thinks it is off, Wine presses it before every other key. In this game Num Lock
+/// is auto-run, so every key made the character start or stop running by itself. A press Wine made up is already followed by
+/// the key it was made up for, sent at the very same moment. One from a real keyboard comes alone.
+unsafe fn is_made_up(message: u32, key: WPARAM) -> bool {
+    if !matches!(message, WM_KEYDOWN | WM_KEYUP) || !matches!(key as u16, VK_NUMLOCK | VK_CAPITAL | VK_SCROLL) || !on_wine() {
+        return false;
+    }
+    let mut next: MSG = std::mem::zeroed();
+    PeekMessageW(&mut next, std::ptr::null_mut(), WM_KEYFIRST, WM_KEYLAST, PM_NOREMOVE) != 0 && next.time == GetMessageTime() as u32
+}
+
 unsafe extern "system" fn mouse_state(this: *mut c_void, size: u32, out: *mut c_void) -> HRESULT {
     let result = original!(MOUSE_STATE, fn(*mut c_void, u32, *mut c_void) -> HRESULT)(this, size, out);
+    if result >= 0 && !out.is_null() && (size == 16 || size == 20) {
+        let moved = out.cast::<[i32; 2]>();
+        let [x, y] = moved.read_unaligned();
+        if is_nonsense(x) || is_nonsense(y) {
+            moved.write_unaligned([0, 0]);
+        }
+    }
     if result >= 0 && OPEN.load(Relaxed) && !out.is_null() {
         if size == 16 || size == 20 {           // a mouse: movement, wheel, buttons
             let moved = out.cast::<[i32; 3]>().read_unaligned();
@@ -225,6 +284,16 @@ unsafe extern "system" fn mouse_state(this: *mut c_void, size: u32, out: *mut c_
 
 unsafe extern "system" fn mouse_data(this: *mut c_void, size: u32, out: *mut c_void, count: *mut u32, flags: u32) -> HRESULT {
     let result = original!(MOUSE_DATA, fn(*mut c_void, u32, *mut c_void, *mut u32, u32) -> HRESULT)(this, size, out, count, flags);
+    if result >= 0 && !out.is_null() && !count.is_null() {
+        // X and Y (0 and 4) arrive one after the other: if one is nonsense, so is the other.
+        let entry = |i: usize| out.cast::<u8>().add(i * size as usize).cast::<[i32; 2]>();
+        let entries = 0..*count as usize;
+        if entries.clone().any(|i| { let [what, amount] = entry(i).read_unaligned(); matches!(what, 0 | 4) && is_nonsense(amount) }) {
+            for i in entries.filter(|&i| matches!(entry(i).read_unaligned()[0], 0 | 4)) {
+                entry(i).cast::<i32>().add(1).write_unaligned(0);
+            }
+        }
+    }
     if result >= 0 && OPEN.load(Relaxed) && !count.is_null() {
         if !out.is_null() {
             for i in 0..*count as usize {

@@ -5,5 +5,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[[bin]]
+name = "dcuo-server"
+path = "src/main.rs"
+
 [dependencies]
 dcuo-net = { path = "../dcuo-net" }
+flate2 = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -1,8 +1,12 @@
 //! One controller for the game, whichever one the player picks up.
 //!
+//! On Linux the launcher reads it and hands it over (feed.rs), and what Wine sees doesn't matter. The rest is for Windows,
+//! and for when the launcher has none.
+//!
 //! The game only listens to the first controller. Steam often fills that place with a virtual one that never moves,
 //! so the real controller comes second and does nothing. Here the game always gets the controller last used.
-use crate::{hooks::OPEN, menu::HOLD, prompts::Kind, sony};
+use crate::{feed, hooks::OPEN, menu::HOLD, prompts::Kind, sony};
+use look::sony::State;
 use std::sync::{atomic::Ordering::Relaxed, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use windows_sys::core::{BOOL, PCSTR};
@@ -14,6 +18,8 @@ use windows_sys::Win32::UI::Input::XboxController::{XINPUT_CAPABILITIES, XINPUT_
 const SLOTS: usize = 4;
 /// The place after those is a PlayStation controller we read ourselves.
 const SONY: usize = SLOTS;
+/// And after that the launcher's.
+const FEED: usize = SLOTS + 1;
 /// Looking for a controller in an empty place is slow on Windows, so it is done rarely.
 const LOOK_AGAIN: Duration = Duration::from_secs(2);
 /// How long the controller in use has to rest before another one can take over.
@@ -78,12 +84,35 @@ fn same(a: &XINPUT_GAMEPAD, b: &XINPUT_GAMEPAD) -> bool {
         == (b.wButtons, b.bLeftTrigger, b.bRightTrigger, b.sThumbLX, b.sThumbLY, b.sThumbRX, b.sThumbRY)
 }
 
+pub fn gamepad(s: State) -> XINPUT_GAMEPAD {
+    XINPUT_GAMEPAD { wButtons: s.buttons, bLeftTrigger: s.triggers[0], bRightTrigger: s.triggers[1], sThumbLX: s.left[0], sThumbLY: s.left[1], sThumbRX: s.right[0], sThumbRY: s.right[1] }
+}
+
 impl Pads {
     fn new() -> Self {
         Self { looked: [None; SLOTS], present: [false; SLOTS], active: None, used: Instant::now(), packet: 0, last: unsafe { std::mem::zeroed() } }
     }
 
-    fn read(&mut self, real: &Real) -> Option<XINPUT_STATE> {
+    fn read(&mut self, real: Option<&Real>) -> Option<XINPUT_STATE> {
+        let pad = match feed::state() {
+            Some(state) => {
+                self.active = Some(FEED);
+                gamepad(state)
+            }
+            None => {
+                self.active = self.active.filter(|&i| i != FEED);
+                self.choose(real?)?
+            }
+        };
+        // The game takes a new number as "something changed", and controllers count separately.
+        if !same(&pad, &self.last) {
+            (self.packet, self.last) = (self.packet.wrapping_add(1), pad);
+        }
+        Some(XINPUT_STATE { dwPacketNumber: self.packet, Gamepad: pad })
+    }
+
+    /// The one in use of those the system knows.
+    fn choose(&mut self, real: &Real) -> Option<XINPUT_GAMEPAD> {
         let now = Instant::now();
         let mut states = [None; SLOTS + 1];
         states[SONY] = sony::state().map(|pad| XINPUT_STATE { dwPacketNumber: 0, Gamepad: pad });
@@ -106,45 +135,42 @@ impl Pads {
                 self.active = (0..=SONY).find(|&i| states[i].is_some());
             }
         }
-        let mut state = states[self.active?]?;
-        // The game takes a new number as "something changed", and controllers count separately.
-        if !same(&state.Gamepad, &self.last) {
-            (self.packet, self.last) = (self.packet.wrapping_add(1), state.Gamepad);
-        }
-        state.dwPacketNumber = self.packet;
-        Some(state)
+        Some(states[self.active?]?.Gamepad)
     }
 }
 
 pub fn read() -> Option<XINPUT_STATE> {
-    let real = real()?;
-    PADS.lock().ok()?.get_or_insert_with(Pads::new).read(real)
+    PADS.lock().ok()?.get_or_insert_with(Pads::new).read(real())
 }
 
 pub fn connected() -> bool {
     active().is_some()
 }
 
-/// Which buttons it has. On Linux every controller arrives here as an Xbox one, so the launcher writes down what it
-/// really is.
-pub fn kind() -> Kind {
-    static SAID: Mutex<Option<(Instant, Kind)>> = Mutex::new(None);
-    if active() == Some(SONY as u32) {
-        return sony::kind();
+/// What the launcher wrote down: which controller it is, and whether the player picked those buttons for good.
+fn said() -> (Option<Kind>, bool) {
+    static SAID: Mutex<Option<(Instant, Option<Kind>, bool)>> = Mutex::new(None);
+    let Ok(mut said) = SAID.lock() else { return (None, false) };
+    if said.is_none_or(|(at, ..)| at.elapsed() > Duration::from_secs(1)) {
+        let text = std::env::var_os("DCUO_PAD").and_then(|file| std::fs::read_to_string(file).ok()).unwrap_or_default();
+        let mut words = text.split_whitespace();
+        let kind = match words.next() {
+            Some("ps4") => Some(Kind::Ps4),
+            Some("ps5") => Some(Kind::Ps5),
+            Some("xbox") => Some(Kind::Xbox),
+            _ => None,
+        };
+        *said = Some((Instant::now(), kind, words.next() == Some("always")));
     }
-    let Ok(mut said) = SAID.lock() else { return Kind::Xbox };
-    match *said {
-        Some((at, kind)) if at.elapsed() < Duration::from_secs(1) => kind,
-        _ => {
-            let text = std::env::var_os("DCUO_PAD").and_then(|file| std::fs::read_to_string(file).ok());
-            let kind = match text.as_deref().map(str::trim) {
-                Some("ps4") => Kind::Ps4,
-                Some("ps5") => Kind::Ps5,
-                _ => Kind::Xbox,
-            };
-            *said = Some((Instant::now(), kind));
-            kind
-        }
+    said.map_or((None, false), |(_, kind, always)| (kind, always))
+}
+
+/// Whose buttons to show. None: the keyboard's, because the player wants those even with a controller.
+pub fn kind() -> Option<Kind> {
+    match said() {
+        (kind, true) => kind,
+        _ if active() == Some(SONY as u32) => Some(sony::kind()),
+        (kind, false) => Some(kind.unwrap_or(Kind::Xbox)),
     }
 }
 
@@ -177,6 +203,10 @@ pub unsafe extern "system" fn XInputGetState(user: u32, out: *mut XINPUT_STATE) 
 pub unsafe extern "system" fn XInputSetState(user: u32, vibration: *const XINPUT_VIBRATION) -> u32 {
     match (user, real(), active()) {
         (0, _, Some(pad)) if pad == SONY as u32 => ERROR_SUCCESS,        // no rumble for these yet
+        (0, _, Some(pad)) if pad == FEED as u32 && !vibration.is_null() => {
+            feed::shake([(*vibration).wLeftMotorSpeed, (*vibration).wRightMotorSpeed]);
+            ERROR_SUCCESS
+        }
         (0, Some(real), Some(pad)) if !vibration.is_null() => (real.vibrate)(pad, vibration),
         _ => ERROR_DEVICE_NOT_CONNECTED,
     }
@@ -190,7 +220,7 @@ pub unsafe extern "system" fn XInputGetCapabilities(user: u32, flags: u32, out: 
         read();
     }
     match (user, real(), active()) {
-        (0, _, Some(pad)) if pad == SONY as u32 && !out.is_null() => {
+        (0, _, Some(pad)) if pad >= SONY as u32 && !out.is_null() => {
             *out = std::mem::zeroed();
             ((*out).Type, (*out).SubType) = (XINPUT_DEVTYPE_GAMEPAD, XINPUT_DEVSUBTYPE_GAMEPAD);
             (*out).Gamepad = XINPUT_GAMEPAD { wButtons: 0xf3ff, bLeftTrigger: 255, bRightTrigger: 255, sThumbLX: -1, sThumbLY: -1, sThumbRX: -1, sThumbRY: -1 };

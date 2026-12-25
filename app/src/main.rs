@@ -4,46 +4,61 @@
 //!     dcuo-rebirth                         the window
 //!     dcuo-rebirth clean IN OUT            clean a pcap or pcapng file (Wireshark, tcpdump) so it can be shared
 //!     dcuo-rebirth --capture RAW SIGNAL    the recording helper; the window starts it by itself
-mod capfile;
-mod capture;
-mod clean;
+#[cfg(target_os = "linux")]
+mod feed;
 mod game;
-mod locate;
+mod live;
+mod news;
 mod pad;
 mod play;
+mod progress;
+#[cfg(not(windows))]
+mod proton;
 mod record;
+mod scene;
+mod screens;
 mod server;
 mod settings;
+mod style;
 mod update;
 
-use eframe::egui::{
-    self, pos2, vec2, Align, Align2, Color32, ColorImage, FontId, Layout, Rect, RichText, ScrollArea, Sense, Stroke, TextEdit, TextureHandle, Ui,
-    UiBuilder, ViewportCommand,
-};
+use eframe::egui::{self, ColorImage, Rect, TextureHandle, Ui, ViewportCommand};
 use game::Build;
-use look as theme;
-use look::*;
 use pad::Controller;
+use progress::Progress;
 use record::Recorder;
+use recorder::{capture, locate};
+use scene::Scene;
 use server::Change;
 use settings::{Server, Settings};
 use std::path::PathBuf;
-use std::process::Child;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::{Duration, Instant};
+use style::Paints;
 use update::{Outcome, Updater};
 
-/// The size the screens are drawn for, and the smallest one they can still be read at.
-const SIZE: [f32; 2] = [1000.0, 660.0];
-const SMALLEST: [f32; 2] = [640.0, 424.0];
+/// The size it opens at the first time, and the smallest one it can still be used at.
+pub const SIZE: [f32; 2] = [1220.0, 800.0];
+const SMALLEST: [f32; 2] = [440.0, 300.0];
+/// For this long after arriving the news stays at the top, and the mouse wheel is ignored: on desktops where the wheel
+/// also moves between windows, the last bit of that turn ends up in here.
+const JUST_NOW: Duration = Duration::from_millis(500);
 const CHECK_EVERY: Duration = Duration::from_secs(15);
+/// How often to ask for a new version. GitHub allows 60 questions an hour.
+const LOOK_EVERY: Duration = Duration::from_secs(20 * 60);
+/// How long a server may take to answer, and one on this computer to load.
+const ANSWER_WITHIN: Duration = Duration::from_secs(4);
+const LOAD_WITHIN: Duration = Duration::from_secs(60);
 const PROJECT_PAGE: &str = "https://github.com/BeLikeBrett/dcuo-rebirth-private-server";
 
 enum Event {
     Status(String, Option<Duration>),
+    /// Whether anybody answered when Play was pressed.
+    Answered(bool),
     Checked(PathBuf, Result<Build, String>),
     Picked(Option<PathBuf>),
     Art(ColorImage),
+    Print(ColorImage),
     Characters(Result<Vec<server::Character>, String>),
 }
 
@@ -56,37 +71,86 @@ enum Status {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Screen {
-    Play,
-    Server,
+    Home,
     Record,
+    Characters,
+    Progress,
+    Servers,
+    Settings,
 }
 
-const SCREENS: [Screen; 3] = [Screen::Play, Screen::Server, Screen::Record];
+const SCREENS: [Screen; 6] = [Screen::Home, Screen::Record, Screen::Characters, Screen::Progress, Screen::Servers, Screen::Settings];
+
+/// What happens between pressing Play and being in the game.
+#[derive(Clone, Copy, PartialEq)]
+enum Going {
+    Nowhere,
+    /// Finding out whether the server answers.
+    Asking,
+    /// The server on this computer is loading.
+    Loading(Instant),
+}
+
+/// Something went wrong that the player has to know about before anything else.
+struct Trouble {
+    title: &'static str,
+    text: String,
+    /// Offers to try again.
+    again: bool,
+    /// The server on this computer has more to say about it.
+    log: Option<String>,
+}
+
+/// The game while it is open.
+struct Game {
+    process: game::Running,
+    since: Instant,
+    /// It has a screen of its own (game::own_screen).
+    own_screen: bool,
+}
 
 struct Launcher {
     screen: Screen,
+    /// The lists on GitHub that the first page and the Progress page show.
+    live: live::Live,
+    news: Vec<news::Item>,
+    #[cfg(not(windows))]
+    protons: Vec<proton::Proton>,
     settings: Settings,
     status: Vec<Status>,
     build: Option<Result<Build, String>>,
-    running: Option<(Child, Instant)>,
+    running: Option<Game>,
     local: Option<server::Running>,
-    /// Play was pressed before the server on this computer was up.
-    play_when_ready: bool,
+    going: Going,
+    /// When Play was pressed last.
+    pressed: Option<Instant>,
+    /// When the player last came to the first page, or back to the launcher.
+    arrived: Option<Instant>,
+    /// Since when another window is in front.
+    away: Option<Instant>,
+    trouble: Option<Trouble>,
     characters: Vec<server::Character>,
-    /// The character that is shown, the level its slider is at, and what waits for a second click.
+    /// Whether they have been read yet.
+    listed: bool,
+    /// The character that is shown, and what waits for a second click.
     shown: Option<i64>,
-    level: u32,
     sure: Option<Change>,
     changing: bool,
     recorder: Recorder,
+    progress: Progress,
     adding: Option<(String, String)>,
+    /// The whole log instead of the news.
+    everything: bool,
     message: Option<String>,
     last_check: Option<Instant>,
-    art: Option<TextureHandle>,
     logo: TextureHandle,
+    paints: Paints,
+    scene: Scene,
     updater: Updater,
+    /// When it last asked for a new version.
+    looked: Instant,
     controller: Controller,
-    /// The big button of the screen, if it can be pressed, and whether a controller should land on it next.
+    /// The button a controller starts from, and whether to go there now.
     main: Option<egui::Id>,
     land: bool,
     events: (Sender<Event>, Receiver<Event>),
@@ -94,33 +158,47 @@ struct Launcher {
 
 impl Launcher {
     fn new(ctx: &egui::Context) -> Self {
-        theme::apply(ctx);
+        style::apply(ctx);
         let mut settings = Settings::load();
         if settings.game.as_ref().is_none_or(|g| !locate::exe(g).is_file()) {
             settings.game = locate::find();
         }
-        let updates = settings.updates;
+        let (updates, prompts) = (settings.updates, settings.prompts);
+        let recorder = Recorder::new(ctx, settings.game.clone());
+        let live = live::Live::new();
         let mut launcher = Self {
-            screen: Screen::Play,
+            screen: Screen::Home,
+            news: news::items(live.news()),
+            #[cfg(not(windows))]
+            protons: proton::installed(),
             status: Vec::new(),
             settings,
             build: None,
             running: None,
             local: None,
-            play_when_ready: false,
+            going: Going::Nowhere,
+            pressed: None,
+            arrived: Some(Instant::now()),
+            away: None,
+            trouble: None,
             characters: Vec::new(),
+            listed: server::folder().is_none(),
             shown: None,
-            level: 1,
             sure: None,
             changing: false,
-            recorder: Recorder::new(ctx),
+            recorder,
+            progress: Progress::read(live.checklist()),
+            live,
+            looked: Instant::now(),
             adding: None,
+            everything: false,
             message: None,
             last_check: None,
-            art: None,
-            logo: ctx.load_texture("logo", picture(include_bytes!("../assets/logo.png")).expect("the logo is a valid picture"), Default::default()),
+            logo: ctx.load_texture("logo", picture(include_bytes!("../assets/logo.png")).expect("the logo is a valid picture"), egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear))),
+            paints: Paints::new(ctx),
+            scene: Scene::new(),
             updater: Updater::new(ctx, updates),
-            controller: Controller::new(ctx),
+            controller: Controller::new(ctx, prompts),
             main: None,
             land: false,
             events: channel(),
@@ -128,6 +206,8 @@ impl Launcher {
         launcher.save();
         launcher.check_game(ctx);
         launcher.list_characters(ctx);
+        launcher.background(ctx, || scene::load().map(Event::Art));
+        launcher.background(ctx, || scene::load_print().map(Event::Print));
         launcher
     }
 
@@ -151,13 +231,12 @@ impl Launcher {
     fn check_game(&mut self, ctx: &egui::Context) {
         self.build = None;
         let folder = self.settings.game.clone();
-        if let Some(folder) = folder.clone() {
+        if let Some(folder) = folder {
             self.background(ctx, move || {
                 let result = game::build(&folder).map_err(|e| e.to_string());
                 Some(Event::Checked(folder, result))
             });
         }
-        self.background(ctx, move || art(folder).map(Event::Art));
     }
 
     fn check_servers(&mut self, ctx: &egui::Context) {
@@ -189,16 +268,19 @@ impl Launcher {
                 }
                 Event::Checked(folder, result) if self.settings.game.as_ref() == Some(&folder) => self.build = Some(result),
                 Event::Checked(..) | Event::Picked(None) => {}
-                Event::Art(image) => self.art = Some(ctx.load_texture("art", image, Default::default())),
+                Event::Art(picture) => self.scene.set(ctx, picture),
+                Event::Print(picture) => self.scene.set_print(ctx, picture),
+                Event::Answered(yes) => self.answered(ctx, yes),
                 Event::Characters(Ok(list)) => {
                     let new = list.iter().find(|c| self.changing && self.characters.iter().all(|old| old.slot != c.slot)).map(|c| c.slot);
                     let kept = self.shown.filter(|slot| list.iter().any(|c| c.slot == *slot));
-                    (self.characters, self.changing) = (list, false);
-                    let show = new.or(kept).or(self.characters.first().map(|c| c.slot));
+                    (self.characters, self.changing, self.listed) = (list, false, true);
+                    let last = self.characters.iter().find(|c| c.last).or(self.characters.first()).map(|c| c.slot);
+                    let show = new.or(kept).or(last);
                     self.show_character(show);
                 }
                 Event::Characters(Err(e)) => {
-                    self.changing = false;
+                    (self.changing, self.listed) = (false, true);
                     self.message = Some(format!("That didn't work with your characters: {e}"));
                 }
                 Event::Picked(Some(folder)) => match locate::from_picked(&folder) {
@@ -212,32 +294,70 @@ impl Launcher {
                 },
             }
         }
-        if let Some((child, since)) = &mut self.running {
-            match child.try_wait() {
-                Ok(None) => ctx.request_repaint_after(Duration::from_secs(1)),
+        if let Some(game) = &mut self.running {
+            match game.process.has_ended() {
+                false => ctx.request_repaint_after(Duration::from_secs(1)),
+                // Its own screen didn't work on this computer, so it gets an ordinary window.
+                _ if game.own_screen && game.since.elapsed() < Duration::from_secs(6) => self.launch(None),
                 _ => {
-                    if since.elapsed() < Duration::from_secs(20) {
-                        self.message = Some("DCUO closed right after it started. Open it once from Steam or its launcher so it can finish setting up, then try again.".into());
+                    if game.since.elapsed() < Duration::from_secs(20) {
+                        self.trouble = Some(Trouble {
+                            title: "DCUO closed right away",
+                            text: "Open it once from Steam or its launcher so it can finish setting up, then try again.".into(), again: true, log: None,
+                        });
                     }
                     (self.running, self.last_check) = (None, None);
+                    self.shown = None;
                     self.list_characters(ctx);
                 }
             }
         }
         if let Some(last) = self.local.as_mut().and_then(server::Running::ended) {
-            (self.local, self.play_when_ready, self.last_check) = (None, false, None);
-            self.message = Some(format!("Server went down. {last}"));
+            let playing = self.running.is_some();
+            let log = self.local.take().map(|s| s.log());
+            (self.going, self.last_check) = (Going::Nowhere, None);
+            self.trouble = Some(Trouble {
+                title: if playing { "Lost connection" } else { "Can't connect" },
+                text: match (playing, last.as_str()) {
+                    (true, "") => "Your server stopped while you were playing. Close DCUO, then hit Play again.".into(),
+                    (true, why) => format!("Your server stopped while you were playing: {why}"),
+                    (false, "") => "Your server didn't start.".into(),
+                    (false, why) => format!("Your server didn't start: {why}"),
+                },
+                again: !playing, log,
+            });
         }
-        if self.play_when_ready && self.local.as_ref().is_some_and(server::Running::ready) {
-            self.play_when_ready = false;
-            self.last_check = None;
-            self.launch();
+        if let Going::Loading(since) = self.going {
+            if self.local.as_ref().is_some_and(server::Running::ready) {
+                self.last_check = None;
+                self.launch(self.screen(ctx));
+            } else if since.elapsed() > LOAD_WITHIN {
+                self.going = Going::Nowhere;
+                self.trouble = Some(Trouble {
+                    title: "Can't connect", text: "Your server is taking too long to load.".into(), again: true, log: self.local.take().map(|s| s.log()),
+                });
+            } else {
+                ctx.request_repaint_after(Duration::from_millis(100));
+            }
         }
         if self.last_check.is_none_or(|t| t.elapsed() > CHECK_EVERY) && self.running.is_none() {
             self.check_servers(ctx);
         }
         ctx.request_repaint_after(CHECK_EVERY);
         self.recorder.step(ctx);
+        if self.settings.updates && self.running.is_none() {
+            if self.live.step(ctx) {
+                let news = news::items(self.live.news());
+                if !news.is_empty() {
+                    self.news = news;
+                }
+                self.progress.renew(self.live.checklist());
+            }
+            if self.looked.elapsed() > LOOK_EVERY {
+                self.looked = Instant::now();
+                self.updater.look(ctx);
+            }
+        }
         let outcome = self.updater.step(ctx, self.is_busy());
         self.updated(ctx, outcome);
     }
@@ -260,38 +380,52 @@ impl Launcher {
     }
 
     fn show_screen(&mut self, ctx: &egui::Context, screen: Screen) {
-        (self.screen, self.message) = (screen, None);
-        if screen == Screen::Server {
+        (self.screen, self.message, self.adding, self.sure) = (screen, None, None, None);
+        if screen == Screen::Home {
+            self.arrived = Some(Instant::now());
+        }
+        self.progress.close_lists();
+        if screen == Screen::Characters {
             self.list_characters(ctx);
+        }
+        // Steam may have got a new one in the meantime.
+        #[cfg(not(windows))]
+        if screen == Screen::Settings {
+            self.protons = proton::installed();
         }
     }
 
     /// What a controller does here. Never while the game runs or another window is in front.
     fn control(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
+        if !input.focused {
+            self.away.get_or_insert_with(Instant::now);
+        } else if self.away.take().is_some_and(|t| t.elapsed() > Duration::from_secs(5)) || ctx.cumulative_frame_nr() == 0 {
+            self.arrived = Some(Instant::now());
+        }
+        if self.arrived.is_some_and(|t| t.elapsed() < JUST_NOW) {
+            input.events.retain(|e| !matches!(e, egui::Event::MouseWheel { .. }));
+        }
+        self.controller.playing(self.running.is_some());
         let pressed = self.controller.step(input.focused && self.running.is_none() && !self.updater.is_swapping(), &mut input.events);
         if pressed.back {
             if egui::Popup::is_any_open(ctx) {
                 input.events.push(pad::key(egui::Key::Escape));
-            } else if self.adding.is_some() || self.message.is_some() {
-                (self.adding, self.message, self.land) = (None, None, true);
-            } else if self.screen != Screen::Play {
-                self.show_screen(ctx, Screen::Play);
+            } else {
+                self.back(ctx);
                 self.land = true;
             }
         }
-        if pressed.previous || pressed.next {
+        if (pressed.previous || pressed.next) && self.trouble.is_none() {
             let at = SCREENS.iter().position(|s| *s == self.screen).unwrap_or(0);
             let to = (at + SCREENS.len() + pressed.next as usize - pressed.previous as usize) % SCREENS.len();
             egui::Popup::close_all(ctx);
             self.show_screen(ctx, SCREENS[to]);
             self.land = true;
         }
-        if pressed.start {
-            self.show_screen(ctx, Screen::Play);
+        if pressed.start && self.can_play() {
+            self.show_screen(ctx, Screen::Home);
             self.land = true;
-            if self.can_play() {
-                self.start(ctx);
-            }
+            self.start(ctx);
         }
         // With nothing picked yet, the first direction picks the big button.
         if ctx.memory(|m| m.focused()).is_none() {
@@ -301,20 +435,39 @@ impl Launcher {
         }
     }
 
+    /// One step back: closes what is on top, then returns to the first screen.
+    fn back(&mut self, ctx: &egui::Context) {
+        if self.trouble.is_some() || self.adding.is_some() || self.message.is_some() || self.sure.is_some() {
+            (self.trouble, self.adding, self.message, self.sure) = (None, None, None, None);
+        } else if self.screen != Screen::Home {
+            self.show_screen(ctx, Screen::Home);
+        }
+    }
+
     fn can_play(&self) -> bool {
-        self.running.is_none() && !self.play_when_ready && self.settings.game.is_some() && !self.updater.is_swapping()
+        self.running.is_none() && self.going == Going::Nowhere && self.settings.game.is_some() && !self.updater.is_swapping()
     }
 
     fn start_server(&mut self, ctx: &egui::Context) {
         let Some(game) = &self.settings.game else {
-            self.message = Some("Your server needs DCUO installed. Pick its folder below.".into());
+            self.message = Some("Your server needs DCUO installed. Pick its folder in Settings.".into());
             return;
         };
         let wake = ctx.clone();
         self.message = None;
         match server::Running::start(&locate::exe(game), self.settings.lan, move || wake.request_repaint()) {
             Ok(s) => self.local = Some(s),
-            Err(e) => self.message = Some(format!("Server didn't start. {e}")),
+            Err(e) => self.trouble = Some(Trouble { title: "Your server didn't start", text: e.to_string(), again: false, log: None }),
+        }
+    }
+
+    fn stop_server(&mut self) {
+        (self.local, self.going, self.last_check) = (None, Going::Nowhere, None);
+        // What was found out before no longer holds.
+        for (s, status) in self.settings.servers.iter().zip(&mut self.status) {
+            if s.is_here() {
+                *status = Status::Offline;
+            }
         }
     }
 
@@ -323,28 +476,92 @@ impl Launcher {
         (self.settings.servers[at].clone(), self.status.get(at).copied().unwrap_or(Status::Checking))
     }
 
+    /// Play. The server is always asked right now: what it said a while ago may no longer be true.
     fn start(&mut self, ctx: &egui::Context) {
-        let (server, status) = self.selected();
-        let ready = self.local.as_ref().is_some_and(server::Running::ready) || matches!(status, Status::Online(_));
-        if server.is_here() && !ready && server::folder().is_some() {
-            if self.local.is_none() {
-                self.start_server(ctx);
+        self.pressed = Some(Instant::now());
+        (self.trouble, self.message) = (None, None);
+        let (server, _) = self.selected();
+        match &self.local {
+            Some(own) if server.is_here() && own.ready() => self.launch(self.screen(ctx)),
+            Some(_) if server.is_here() => self.going = Going::Loading(Instant::now()),
+            _ => {
+                self.going = Going::Asking;
+                // One on this computer answers at once or isn't there.
+                let within = if server.is_here() { Duration::from_millis(600) } else { ANSWER_WITHIN };
+                self.background(ctx, move || Some(Event::Answered(dcuo_net::probe::probe(&server.host, server.first_port..=server.last_port, within).is_ok())));
             }
-            self.play_when_ready = self.local.is_some();
-        } else {
-            self.launch();
         }
     }
 
-    fn launch(&mut self) {
+    /// Changed your mind: gives up on starting, or closes the game.
+    fn stop(&mut self) {
+        self.going = Going::Nowhere;
+        if let Some(mut game) = self.running.take() {
+            game.process.stop();
+            (self.last_check, self.shown) = (None, None);
+        }
+    }
+
+    /// Play turned into Stop just now, so a double click on it doesn't stop what it started.
+    fn just_started(&self) -> bool {
+        self.pressed.is_some_and(|t| t.elapsed() < Duration::from_millis(900))
+    }
+
+    fn answered(&mut self, ctx: &egui::Context, yes: bool) {
+        if self.going != Going::Asking {
+            return;
+        }
+        let (server, _) = self.selected();
+        self.going = Going::Nowhere;
+        if yes {
+            self.launch(self.screen(ctx));
+        } else if server.is_here() && server::folder().is_some() {
+            self.start_server(ctx);
+            if self.local.is_some() {
+                self.going = Going::Loading(Instant::now());
+            }
+        } else {
+            self.trouble = Some(Trouble {
+                title: "Can't connect",
+                text: format!("{} isn't answering. It may be offline, or the address changed.", server.name), again: true, log: None,
+            });
+        }
+    }
+
+    /// The screen the launcher is on, for the game's own one.
+    fn screen(&self, ctx: &egui::Context) -> Option<(u32, u32)> {
+        if !self.settings.own_screen || game::own_screen().is_none() {
+            return None;
+        }
+        let size = ctx.input(|i| i.viewport().monitor_size)? * ctx.pixels_per_point();
+        (size.x >= 640.0 && size.y >= 360.0).then(|| (size.x.round() as u32, size.y.round() as u32))
+    }
+
+    fn launch(&mut self, screen: Option<(u32, u32)>) {
+        self.going = Going::Nowhere;
         let Some(folder) = &self.settings.game else { return };
         let s = &self.settings.servers[self.settings.selected];
-        let launch = game::Launch { game: folder, host: &s.host, ports: (s.first_port, s.last_port), session: &self.settings.player_key };
+        let launch = game::Launch { game: folder, host: &s.host, ports: (s.first_port, s.last_port), session: &self.settings.player_key, screen,
+            #[cfg(not(windows))]
+            proton: proton::choose(&self.protons, self.settings.proton.as_deref(), self.settings.wayland),
+            #[cfg(not(windows))]
+            wayland: self.settings.wayland,
+            #[cfg(not(windows))]
+            flags: proton::Flags::read(&self.settings.flags) };
         self.message = None;
+        self.running = None;
         match launch.start() {
-            Ok(child) => self.running = Some((child, Instant::now())),
-            Err(e) => self.message = Some(format!("DCUO didn't start. {e}")),
+            Ok(process) => self.running = Some(Game { process, since: Instant::now(), own_screen: screen.is_some() }),
+            Err(e) => self.trouble = Some(Trouble { title: "DCUO didn't start", text: e.to_string(), again: true, log: None }),
         }
+    }
+
+    fn show_character(&mut self, slot: Option<i64>) {
+        (self.shown, self.sure) = (slot, None);
+    }
+
+    fn character(&self) -> Option<&server::Character> {
+        self.characters.iter().find(|c| Some(c.slot) == self.shown)
     }
 
     /// The system can do this too (Win+F and the like), so what counts is what the window says.
@@ -362,365 +579,17 @@ impl Launcher {
             self.settings.size = size.into();
         }
     }
-
-    fn header(&mut self, ui: &mut Ui, all: Rect) {
-        let area = Rect::from_min_size(all.min, vec2(all.width(), 92.0));
-        let drag = ui.interact(area, ui.scope_id().with("header"), Sense::CLICK | Sense::DRAG);
-        if drag.double_clicked() {
-            ui.ctx().send_viewport_cmd(ViewportCommand::Maximized(!self.settings.maximized));
-        } else if drag.drag_started() && !self.settings.full_screen {
-            ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
-        }
-        let size = self.logo.resolution_vec2() * (430.0 / self.logo.resolution_vec2().x);
-        let at = Rect::from_center_size(pos2(all.center().x, 50.0), size);
-        ui.painter().image(self.logo.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-        within(ui, Rect::from_min_size(all.right_top() + vec2(-128.0, 10.0), vec2(118.0, 22.0)), |ui| {
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
-                if theme::window_button(ui, Corner::Close) {
-                    ui.ctx().send_viewport_cmd(ViewportCommand::Close);
-                }
-                let full = self.settings.full_screen;
-                if theme::window_button(ui, if full { Corner::Window } else { Corner::FullScreen }) {
-                    self.full_screen(ui.ctx(), !full);
-                }
-                if theme::window_button(ui, Corner::Minimise) {
-                    ui.ctx().send_viewport_cmd(ViewportCommand::Minimized(true));
-                }
-            });
-        });
-        within(ui, Rect::from_min_size(all.min + vec2(12.0, 10.0), vec2(250.0, 60.0)), |ui| self.version(ui));
-        let server = self.local.as_ref().map(|s| if s.ready() { GREEN } else { AMBER });
-        let recording = self.recorder.is_recording().then_some(RED);
-        within(ui, Rect::from_min_size(pos2(all.center().x - 227.0, 94.0), vec2(460.0, 32.0)), |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                for (screen, name, dot) in [(Screen::Play, "Play", None), (Screen::Server, "Server", server), (Screen::Record, "Record", recording)] {
-                    if theme::tab(ui, name, self.screen == screen, dot) {
-                        self.show_screen(ui.ctx(), screen);
-                    }
-                }
-            });
-        });
-    }
-
-    /// The version in the corner, and the update when there is one.
-    fn version(&mut self, ui: &mut Ui) {
-        ui.menu_button(RichText::new(update::VERSION).size(12.0), |ui| {
-            if ui.checkbox(&mut self.settings.updates, "Check for updates").changed() {
-                self.save();
-                if self.settings.updates {
-                    self.updater.look(ui.ctx());
-                }
-            }
-            if ui.button("What's New").clicked() {
-                record::open(update::PAGE.as_ref());
-            }
-        });
-        let Some((label, on)) = self.updater.button() else { return };
-        if theme::small_button(ui, &label, 170.0, on, PLAY) {
-            self.message = None;
-            let outcome = self.updater.press(ui.ctx(), self.is_busy());
-            self.updated(&ui.ctx().clone(), outcome);
-        }
-    }
-
-    fn play(&mut self, ui: &mut Ui, all: Rect) {
-        let inside = theme::window(ui.painter(), Rect::from_center_size(pos2(all.center().x, 366.0 + (all.height() - SIZE[1]) * 0.4), vec2(410.0, 440.0)), "Server Selection");
-        let (server, status) = self.selected();
-        let (line, color) = match (&self.local, status) {
-            (Some(s), _) if server.is_here() && !s.ready() => ("Starting up...".to_owned(), AMBER),
-            (Some(_), Status::Offline | Status::Checking) if server.is_here() => ("Online".to_owned(), GREEN),
-            (_, Status::Online(t)) => (format!("Online, {} ms", t.as_millis().max(1)), GREEN),
-            (_, Status::Checking) => ("Checking...".to_owned(), SOFT),
-            (_, Status::Offline) if server.is_here() && server::folder().is_some() => ("Offline. Play boots it up for you.".to_owned(), SOFT),
-            (_, Status::Offline) => ("Offline".to_owned(), AMBER),
-        };
-        let list = Rect::from_min_max(inside.min, inside.max - vec2(0.0, 92.0));
-        let room = theme::column(ui.painter(), list, "Select Server");
-        within(ui, room, |ui| self.servers(ui));
-        within(ui, Rect::from_min_max(pos2(inside.left(), list.bottom()), inside.max), |ui| {
-            let (label, ready) = if self.running.is_some() {
-                ("In Game", false)
-            } else if self.play_when_ready {
-                ("Starting...", false)
-            } else {
-                ("Play", self.can_play())
-            };
-            ui.vertical_centered(|ui| {
-                let button = theme::main_button(ui, label, ready, PLAY);
-                self.main = button.sense.senses_click().then_some(button.id);
-                if button.clicked() {
-                    let ctx = ui.ctx().clone();
-                    self.start(&ctx);
-                }
-                ui.label(RichText::new(line).size(12.5).color(color));
-            });
-        });
-    }
-
-    fn servers(&mut self, ui: &mut Ui) {
-        let mut picked = None;
-        ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            for (i, server) in self.settings.servers.iter().enumerate() {
-                let dot = match self.status.get(i) {
-                    Some(Status::Online(_)) => GREEN,
-                    Some(Status::Offline) => MUTED,
-                    _ => AMBER,
-                };
-                let note = if server.is_here() { "Runs on your own PC".to_owned() } else { format!("{}:{}", server.host, server.first_port) };
-                if theme::row(ui, &server.name, &note, dot, i == self.settings.selected).clicked() {
-                    picked = Some(i);
-                }
-            }
-            ui.add_space(4.0);
-            if self.adding.is_some() {
-                self.add_form(ui);
-            } else {
-                ui.horizontal(|ui| {
-                    if ui.button("Add Server").clicked() {
-                        self.adding = Some(Default::default());
-                    }
-                    if !self.selected().0.is_here() && ui.button("Remove").clicked() {
-                        self.settings.servers.remove(self.settings.selected);
-                        (self.settings.selected, self.last_check) = (0, None);
-                        self.save();
-                    }
-                });
-            }
-        });
-        if let Some(i) = picked {
-            self.settings.selected = i;
-            self.save();
-        }
-    }
-
-    fn add_form(&mut self, ui: &mut Ui) {
-        let Some((name, address)) = &mut self.adding else { return };
-        ui.add(TextEdit::singleline(name).hint_text("Name").desired_width(f32::INFINITY));
-        let field = ui.add(TextEdit::singleline(address).hint_text("IP or address").desired_width(f32::INFINITY));
-        let (mut add, mut cancel) = (field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)), false);
-        ui.horizontal(|ui| {
-            add |= ui.button("Add").clicked();
-            cancel = ui.button("Cancel").clicked();
-        });
-        if cancel {
-            self.adding = None;
-        } else if add {
-            match Server::parse(name, address) {
-                Ok(server) => {
-                    self.settings.servers.push(server);
-                    self.settings.selected = self.settings.servers.len() - 1;
-                    (self.adding, self.message, self.last_check) = (None, None, None);
-                    self.save();
-                }
-                Err(e) => self.message = Some(e.into()),
-            }
-        }
-    }
-
-    fn server(&mut self, ui: &mut Ui, all: Rect) {
-        let inside = theme::window(ui.painter(), wide(all), "Your Server");
-        let (left, right) = split(inside);
-        let room = theme::column(ui.painter(), Rect::from_min_max(left.min, left.max - vec2(0.0, 96.0)), "Characters");
-        within(ui, room, |ui| self.characters(ui));
-        let room = theme::column(ui.painter(), Rect::from_min_max(pos2(left.left(), left.bottom() - 86.0), left.max), "Log");
-        within(ui, room, |ui| {
-            let log = self.local.as_ref().map(server::Running::log).unwrap_or_default();
-            ScrollArea::both().id_salt("log").min_scrolled_height(20.0).stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
-                ui.add(egui::Label::new(RichText::new(log).monospace().color(SOFT)).extend());
-            });
-        });
-        let there = server::folder();
-        let (title, note, color) = match &self.local {
-            Some(s) if s.ready() => ("Online", "Hit Play and you're in. Closing this window shuts it down.", GREEN),
-            Some(_) => ("Starting up...", "Loading zones and NPCs, give it a few seconds.", AMBER),
-            None if there.is_none() => ("Missing", "Can't find the server folder. Extract the whole download, then run it from there.", AMBER),
-            None => ("Offline", "Runs on your PC. No subscription, no Daybreak login.", MUTED),
-        };
-        let room = theme::column(ui.painter(), Rect::from_min_max(right.min, right.max - vec2(0.0, 78.0)), "Status");
-        within(ui, room, |ui| {
-            ui.label(RichText::new(title).font(theme::square(24.0)).color(color));
-            ui.label(note);
-            ui.add_space(10.0);
-            if ui.add_enabled(self.local.is_none(), egui::Checkbox::new(&mut self.settings.lan, "Open to other PCs on my network")).changed() {
-                self.save();
-            }
-            if self.settings.lan {
-                ui.label(RichText::new("One player at a time for now.").size(12.5).color(MUTED));
-            }
-            ui.add_space(12.0);
-            theme::heading(ui, "Mod it");
-            ui.label("It's all Python and JSON. Change a file, restart, see it in game.");
-            if there.is_some() && ui.button("Open Server Folder").clicked() {
-                record::open(there.as_ref().unwrap().as_os_str());
-            }
-        });
-        within(ui, Rect::from_min_max(pos2(right.left(), right.bottom() - 74.0), right.max), |ui| {
-            let on = self.local.is_some();
-            let button = if on { theme::main_button(ui, "Stop", self.running.is_none(), DANGER) } else { theme::main_button(ui, "Start", there.is_some(), PLAY) };
-            self.main = button.sense.senses_click().then_some(button.id);
-            if button.clicked() && on {
-                (self.local, self.play_when_ready, self.last_check) = (None, false, None);
-            } else if button.clicked() {
-                let ctx = ui.ctx().clone();
-                self.start_server(&ctx);
-            }
-        });
-    }
-
-    fn show_character(&mut self, slot: Option<i64>) {
-        (self.shown, self.sure) = (slot, None);
-        self.level = self.character().map_or(1, |c| c.level);
-    }
-
-    fn character(&self) -> Option<&server::Character> {
-        self.characters.iter().find(|c| Some(c.slot) == self.shown)
-    }
-
-    fn characters(&mut self, ui: &mut Ui) {
-        let Some(c) = self.character().cloned() else {
-            ui.label("No characters yet. Hit Play and make one.");
-            return;
-        };
-        let all = ui.max_rect();
-        let names = Rect::from_min_size(all.min, vec2(168.0, all.height()));
-        within(ui, names, |ui| {
-            ScrollArea::vertical().id_salt("characters").auto_shrink([false, false]).show(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 5.0;
-                let mut show = None;
-                for c in &self.characters {
-                    if theme::choice(ui, &c.name, &format!("Level {} {}", c.level, c.power), Some(c.slot) == self.shown) {
-                        show = Some(c.slot);
-                    }
-                }
-                if show.is_some() {
-                    self.show_character(show);
-                }
-            });
-        });
-        let sheet = Rect::from_min_max(pos2(names.right() + 14.0, all.top()), all.max);
-        within(ui, sheet, |ui| self.sheet(ui, &c));
-    }
-
-    /// What there is to know about a character, and what can be done with it outside the game.
-    fn sheet(&mut self, ui: &mut Ui, c: &server::Character) {
-        let fact = |ui: &mut Ui, name: &str, text: &str| {
-            let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
-            let paint = ui.painter().with_clip_rect(rect);
-            paint.text(rect.left_center(), Align2::LEFT_CENTER, name, FontId::proportional(12.5), MUTED);
-            paint.text(rect.left_center() + vec2(74.0, 0.0), Align2::LEFT_CENTER, text, FontId::proportional(13.0), TEXT);
-        };
-        ui.spacing_mut().item_spacing.y = 2.0;
-        ui.label(RichText::new(&c.name).font(theme::square(18.0)).color(TEXT));
-        ui.label(RichText::new(format!("Level {} {}", c.level, c.power)).color(SOFT));
-        ui.add_space(3.0);
-        fact(ui, "Mentor", &c.mentor);
-        fact(ui, "Weapon", &c.weapon);
-        fact(ui, "Movement", &c.movement);
-        fact(ui, "Health", &format!("{}, power {}", c.health, c.power_pool));
-        fact(ui, "Cash", &format!("${}", c.cash));
-        fact(ui, "Logged off", &c.place);
-        let mission = if c.mission.is_empty() { "None yet".to_owned() } else { format!("{}: {}", c.mission, c.step) };
-        fact(ui, "Mission", &mission);
-        ui.add_space(6.0);
-        let (free, mut change) = (self.running.is_none() && !self.changing, None);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            ui.spacing_mut().slider_width = (ui.available_width() - 160.0).max(60.0);
-            ui.add_enabled(free, egui::Slider::new(&mut self.level, 1..=30));
-            if theme::small_button(ui, "Set Level", 92.0, free && self.level != c.level, theme::PICKED) {
-                change = Some(Change::Level(self.level));
-            }
-        });
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            let width = (ui.available_width() - 16.0) / 3.0;
-            if theme::small_button(ui, "Copy", width, free, theme::PICKED) {
-                change = Some(Change::Copy);
-            }
-            // These two can't be taken back, so they ask first.
-            for (name, what) in [("Start Over", Change::StartOver), ("Delete", Change::Delete)] {
-                let asked = self.sure == Some(what);
-                if theme::small_button(ui, if asked { "Sure?" } else { name }, width, free, if asked { DANGER } else { theme::PICKED }) {
-                    (self.sure, change) = if asked { (None, Some(what)) } else { (Some(what), change) };
-                }
-            }
-        });
-        if self.running.is_some() {
-            ui.label(RichText::new("Playing right now. Hit F9 in game for the dev menu.").size(12.0).color(MUTED));
-        } else if self.sure == Some(Change::StartOver) {
-            ui.label(RichText::new("Back to level 1 on Brainiac's ship. Name, look and powers stay.").size(12.0).color(AMBER));
-        }
-        if let Some(what) = change {
-            let slot = c.slot;
-            (self.changing, self.message) = (true, None);
-            self.background(ui.ctx(), move || Some(Event::Characters(server::change(slot, what).map_err(|e| e.to_string()))));
-        }
-    }
-
-    fn footer(&mut self, ui: &mut Ui, all: Rect) {
-        let area = Rect::from_min_max(pos2(all.left(), all.bottom() - 52.0), all.max);
-        let (title, note, color) = match (&self.settings.game, &self.build) {
-            (None, _) => ("DCUO not found", "Install it, or point me to the folder.", AMBER),
-            (_, None) => ("Checking your DCUO install...", "", SOFT),
-            (_, Some(Ok(Build::Supported))) => ("DCUO found", "Good to go.", GREEN),
-            (_, Some(Ok(Build::Other))) => ("DCUO found", "The server hasn't been tested on this patch yet. Recording works.", GREEN),
-            (_, Some(Ok(Build::Unknown))) => ("DCUO found", "New patch. Playing and recording need an app update first.", AMBER),
-            (_, Some(Err(_))) => ("Couldn't read DCUO", "Pick the folder again.", AMBER),
-        };
-        let mut choose = false;
-        within(ui, area.shrink2(vec2(20.0, 10.0)), |ui| {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("GitHub").clicked() {
-                    record::open(PROJECT_PAGE.as_ref());
-                }
-                let button = ui.button("Change Folder");
-                choose = button.clicked();
-                self.main = self.main.or(Some(button.id));
-                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                    ui.label(RichText::new(title).font(theme::square(14.0)).color(color));
-                    ui.label(RichText::new(note).size(13.0).color(SOFT));
-                });
-            });
-        });
-        if choose {
-            self.background(ui.ctx(), || Some(Event::Picked(rfd::FileDialog::new().set_title("Pick your DC Universe Online folder").pick_folder())));
-        }
-    }
-
-    /// Full width art along the top, sinking into the dark below.
-    fn backdrop(&self, ui: &Ui, all: Rect) {
-        let paint = ui.painter();
-        paint.rect_filled(all, 0, VOID);
-        if let Some(art) = &self.art {
-            // In a narrow, tall window it grows past the sides, or the lower half would be empty.
-            let (picture, room) = (art.resolution_vec2(), all.size() - vec2(0.0, 40.0));
-            let across = room.x / picture.x;
-            let size = picture * (room.y / picture.y).clamp(across, across * 1.35); // more, and the heroes are out of sight
-            let top = pos2(all.center().x, all.top() + 40.0);
-            let at = Rect::from_min_size(top - vec2(size.x / 2.0, 0.0), size);
-            paint.image(art.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-            theme::fade_down(paint, Rect::from_min_max(pos2(all.left(), all.bottom().min(at.bottom()) - 170.0), pos2(all.right(), all.bottom().min(at.bottom()))), Color32::TRANSPARENT, VOID);
-            theme::fade_down(paint, Rect::from_min_size(all.min + vec2(0.0, 40.0), vec2(all.width(), 110.0)), VOID, Color32::TRANSPARENT);
-        }
-        if self.screen != Screen::Play {
-            paint.rect_filled(all, 0, Color32::from_rgba_unmultiplied(4, 14, 30, 120));
-        }
-    }
 }
 
-/// The window of the Server and Record screens.
-fn wide(all: Rect) -> Rect {
-    let side = ((all.width() - 1100.0) / 2.0).max(40.0);
-    Rect::from_min_max(all.min + vec2(side, 140.0), all.max - vec2(side, 62.0))
-}
-
-/// The screens are drawn for a window of SIZE. A bigger one shows the same, enlarged.
+/// A bigger window shows more. Only a really big one is enlarged as well, and only a tiny one made smaller.
 fn fit(ctx: &egui::Context) {
     let real = ctx.content_rect().size() * ctx.zoom_factor();
-    let zoom = (real.x / SIZE[0]).min(real.y / SIZE[1]).clamp(0.5, 6.0);
+    let zoom = |wide: f32, high: f32| (real.x / wide).min(real.y / high);
+    let zoom = if zoom(560.0, 370.0) < 1.0 { zoom(560.0, 370.0).max(0.5) } else {
+        // Everything grows with the window, but slower and slower: a big screen is there to show more, not to shout.
+        let z = zoom(1240.0, 810.0).clamp(1.0, 6.0);
+        z.min(1.2) + (z - 1.2).max(0.0) * 0.4
+    };
     if (zoom - ctx.zoom_factor()).abs() > 0.004 {
         ctx.set_zoom_factor(zoom);
     }
@@ -749,41 +618,15 @@ fn edges(ui: &Ui, all: Rect) {
     }
 }
 
-/// Room for a wide column and a narrow one.
-fn split(inside: Rect) -> (Rect, Rect) {
-    let x = inside.right() - 330.0;
-    (Rect::from_min_max(inside.min, pos2(x - 10.0, inside.bottom())), Rect::from_min_max(pos2(x, inside.top()), inside.max))
-}
-
-fn within(ui: &mut Ui, area: Rect, body: impl FnOnce(&mut Ui)) {
-    ui.scope_builder(UiBuilder::new().max_rect(area), body);
-}
-
-/// Shows where a controller is, also on the plain buttons and lists.
-fn focus_ring(ctx: &egui::Context) {
-    if let Some(at) = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)) {
-        let top = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("focus")));
-        top.rect_stroke(at.rect.expand(3.0), 2, Stroke::new(2.0, AMBER), egui::StrokeKind::Outside);
-    }
-}
-
-/// A notice over the screen, just above the bottom.
-fn message(ui: &mut Ui, all: Rect, text: &str) {
-    let galley = ui.painter().layout(text.to_owned(), FontId::proportional(14.0), AMBER, 720.0);
-    let back = Rect::from_center_size(pos2(all.center().x, all.bottom() - 72.0 - galley.size().y / 2.0), galley.size() + vec2(36.0, 18.0));
-    ui.painter().rect(back, 1, Color32::from_rgba_unmultiplied(6, 20, 40, 246), Stroke::new(1.0, AMBER), egui::StrokeKind::Inside);
-    ui.painter().galley(back.min + vec2(18.0, 9.0), galley, AMBER);
-}
-
 fn picture(bytes: &[u8]) -> Option<ColorImage> {
     let picture = image::load_from_memory(bytes).ok()?.to_rgba8();
     Some(ColorImage::from_rgba_unmultiplied([picture.width() as usize, picture.height() as usize], &picture))
 }
 
-/// The big picture: the official launcher's own, read from the player's installed game, or ours if it isn't there.
-fn art(game: Option<PathBuf>) -> Option<ColorImage> {
-    let own = game.and_then(|g| std::fs::read(g.join("LaunchPad.libs/Web/images/login-background.png")).ok());
-    own.and_then(|b| picture(&b)).or_else(|| picture(include_bytes!("../assets/street.jpg")))
+impl Launcher {
+    fn is_watched(&self, ctx: &egui::Context) -> bool {
+        self.running.is_none() && ctx.input(|i| i.viewport().focused.unwrap_or(true) && i.viewport().minimized != Some(true))
+    }
 }
 
 impl eframe::App for Launcher {
@@ -806,35 +649,23 @@ impl eframe::App for Launcher {
         if self.updater.is_swapping() {
             ui.disable();
         }
-        self.backdrop(ui, all);
-        self.header(ui, all);
-        match self.screen {
-            Screen::Play => self.play(ui, all),
-            Screen::Server => self.server(ui, all),
-            Screen::Record => {
-                let (left, right) = split(theme::window(ui.painter(), wide(all), "Record"));
-                self.recorder.show(ui, left, right);
-                self.main = self.recorder.main;
-            }
-        }
-        self.footer(ui, all);
-        if let Some(text) = &self.message {
-            message(ui, all, text);
-        }
+        self.draw(ui, all);
         if let Some(main) = self.main.filter(|_| std::mem::take(&mut self.land)) {
             ui.memory_mut(|m| m.request_focus(main));
         }
-        if self.controller.in_use() {
-            focus_ring(ui.ctx());
-        }
         if !self.settings.full_screen && !self.settings.maximized {
-            ui.painter().rect_stroke(all, 0, Stroke::new(1.0, Color32::from_rgb(52, 92, 140)), egui::StrokeKind::Inside);
             edges(ui, all);
+        }
+        // Everything stands still when nobody is looking, and while the game needs the computer.
+        if self.settings.motion && self.is_watched(ui.ctx()) {
+            ui.ctx().request_repaint_after(Duration::from_millis(50));
         }
     }
 
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         self.recorder.window_closing();
+        #[cfg(target_os = "linux")]
+        feed::remove();
         let _ = self.settings.save();
     }
 }
@@ -856,7 +687,7 @@ fn main() {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match args[..] {
         ["--capture", raw, signal] => capture::helper(raw.as_ref(), signal.as_ref()),
-        ["clean", input, output] => record::clean_file(input.as_ref(), output.as_ref()).map(|r| r.print()),
+        ["clean", input, output] => recorder::session::clean_file(input.as_ref(), output.as_ref(), None).map(|r| r.print()),
         _ => window().map_err(|e| std::io::Error::other(e.to_string())),
     };
     if let Err(e) = result {

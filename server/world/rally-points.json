@@ -1,0 +1,31 @@
+{
+ "about": "Rally points: where you get back up. The game's own list (10050002, interface 40), as sent to a hero. In a city every one counts and the closest is used. In a mission one counts at a time: the last one you reached, 'step' is the story step that unlocks it. A villain's list was never recorded.",
+ "source": [
+  "live-steam-20261016-0232 (Metropolis, Grodd's Lab)",
+  "live-shipexit-20261013b (Brainiac ship)"
+ ],
+ "maps": {
+  "METROPOLIS/MMET101/MMET101": [
+   { "id": "0000e22e", "at": [ -2941.0986, 1083.9291, -1.372506 ] },
+   { "id": "00018dac", "at": [ -1728.09, -435.52, 0.36 ], "name": "MPD 3rd Precinct" },
+   { "id": "000560f8", "at": [ -1297.8837, -2926.21, -1.392506 ] },
+   { "id": "00058898", "at": [ -355.3012, 1380.5631, -1.253512 ] },
+   { "id": "000987e1", "at": [ 876.8323, -1172.8237, -1.186238 ] },
+   { "id": "000d09fe", "at": [ 896.8148, -2380.853, 0.351004 ] },
+   { "id": "000d12bc", "at": [ -253.33705, 565.3027, 0.311005 ] },
+   { "id": "000d1374", "at": [ 1124.441, -356.07358, -1.213511 ] },
+   { "id": "001a5b71", "at": [ -127.33491, -3843.5283, 40.881 ] }
+  ],
+  "PLAYROOMS/MPYR0334/MPYR0334": [
+   { "id": "007ee405", "at": [ 19.084476, -55.236595, 48.992664 ], "step": 4 },
+   { "id": "007ee406", "at": [ 233.92929, -81.53581, 21.972668 ], "step": 7 },
+   { "id": "007ee409", "at": [ 355.64175, -21.117146, 22.02267 ], "step": 10 },
+   { "id": "007ee408", "at": [ 496.67737, 58.911015, 22.132671 ], "step": 11 },
+   { "id": "007ee407", "at": [ 657.3765, 29.008183, 7.482501 ], "step": 15 },
+   { "id": "007ee40a", "at": [ 439.6105, 110.782936, 7.254571 ], "step": 21 }
+  ],
+  "PLAYROOMS/MPYR0208/MPYR0208": [
+   { "id": "00015cf1", "at": [ 350.93805, -75.76953, 19.82 ], "step": 0 }
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "about": [
+  "Ice, as the game itself has it: names, costs, cooldowns and effects come from the game's own rows (ice-ability-definitions.json), levels from power-lists.json.",
+  "Here is what this server adds. starter: a new hero's bar. range: how far a hit on one enemy reaches. reflection: the ability that throws hits back, and for how many seconds.",
+  "powers: the abilities this server plays, each with its damage and the metres of its area (null: one enemy). name is only for the reader.",
+  "stand_in_effect: the effect shown where the game's own row names none."
+ ],
+ "starter": [610640, 1808620],
+ "range": 25.0,
+ "reflection": {
+  "id": 133427,
+  "seconds": 8.0
+ },
+ "powers": [
+  {
+   "id": 64700,
+   "name": "Snowball",
+   "damage": 102,
+   "area": null
+  },
+  {
+   "id": 133427,
+   "name": "Reflection",
+   "damage": 0,
+   "area": null
+  },
+  {
+   "id": 610640,
+   "name": "Frost Slam",
+   "damage": 160,
+   "area": 8.0
+  },
+  {
+   "id": 861013,
+   "name": "Resonating Gale",
+   "damage": 37,
+   "area": 10.0
+  },
+  {
+   "id": 1808620,
+   "name": "Ice Boulder Strike",
+   "damage": 163,
+   "area": null,
+   "stand_in_effect": "DCFXPOWICE_GENERIC_01.ICE_BOULDER"
+  }
+ ]
+}

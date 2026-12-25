@@ -1,19 +1,141 @@
-# Checklist
+<!-- 2026-12-25 11:34 -->
+# Progress
 
-Everything the server still needs, in the order you'd play it. A tick means **we have a recording of it**, not that it's finished on the server.
+How much of DCUO works on this server, and what's still missing. It's the same list as the **Progress** page in the launcher.
 
-**Any recording helps, from any level and any patch.** If you want to aim for something, aim for an empty box. You don't need to finish a whole arc.
+- [x] A tick means we played it in the game and it worked. If it turns out wrong, the tick comes off again
+- [ ] 🟡 being built: some of it works
+- [ ] 🎥 needs a recording of the official game
+- [ ] no mark: not started
 
-Want to call one? [Open an issue](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=recording.yml) and say which. Mission lists come from the community wiki, so if your Journal says something different, trust your Journal.
+**Any recording helps, from any level and any patch.** You don't need to finish a whole story. Want to call one? [Open an issue](https://github.com/BeLikeBrett/dcuo-rebirth-private-server/issues/new?template=recording.yml) and say which. Mission lists come from the community wiki, so if your Journal says something different, trust your Journal.
 
-- [Story: pick a mentor](#story-pick-a-mentor)
-- [Story: every hero](#story-every-hero)
-- [Story: every villain](#story-every-villain)
-- [Powers](#powers)
-- [Open world](#open-world)
-- [Endgame](#endgame)
+[Right now](#right-now) · [Wanted](#wanted) · [Story](#story) · [Powers](#powers) · [Combat](#combat) · [Your character](#your-character) · [World](#world) · [Group play](#group-play) · [Episodes](#episodes) · [Server and app](#server-and-app)
 
-## Story: pick a mentor
+## Right now
+
+What we're building with the recordings we already have, in this order.
+
+**Superman's story, up to Grodd**  
+Play from Brainiac's ship to the end of Grodd's Lab in one go, with nothing skipped.
+
+- [x] Brainiac's ship
+- [x] Flight, super speed, acrobatics and skimming
+- [x] Gorillas By The Sea
+- [x] Gorilla Warfare
+- [x] He Wants a Devolution
+- [x] The Hunt for Grodd
+- [x] Grodd's Lab, from the door to the teleporter out
+- [x] Getting knocked out, and back up at the closest rally point
+- [ ] 🟡 The whole way in one go
+
+**A faster server**  
+The server is written in Rust now: one small program, no Python to install.
+
+- [x] Connecting, with both patches
+- [x] Login and your characters
+- [x] The world, people and fights
+- [x] Missions, menus and saving
+
+**Gear you can wear and shops that sell**  
+Missions pay XP, cash and a reward box. Next you should be able to wear what's in it.
+
+- [x] XP and cash from missions
+- [x] Inventory with your hero, bag and cash
+- [x] Mission rewards land in your bag
+- [ ] Put gear on and see it on your hero
+- [x] Shops open
+- [ ] 🟡 Buy and sell · buying with cash works
+
+**Fire, done right**  
+One power finished before the next one starts.
+
+- [x] All 26 abilities in the game with their real numbers
+- [ ] 🟡 Its full list on the Traits page · built, not checked in the game
+- [ ] 🟡 Every ability cast and checked · 3 of 26
+
+**Menus that do something**  
+Every page opens. Some of them are still empty inside.
+
+- [ ] 🟡 Map · Metropolis needs a check
+- [ ] 🟡 Style · no styles yet
+- [ ] 🟡 Skill points · counted, but they don't do anything
+
+**Two players in one world**  
+A server takes one player at a time today.
+
+- [ ] Two players online at once
+- [ ] See each other move and fight
+- [ ] Group up
+
+## Wanted
+
+What we can't build until somebody records it, most needed first. Pick one, hit Record and play it.
+
+**A new character with another mentor**  
+We only have Superman. Hit Record, make a new character with one of these mentors and play everything, tutorial too, until you finish the mission next to the name. That's around level 8.
+
+Heroes:
+
+- [ ] 🎥 Batman · until you finish Fear Itself
+- [ ] 🎥 Wonder Woman · until you finish The Faust Finale
+
+Villains:
+
+- [ ] 🎥 Lex Luthor · until you finish Storming the Ivory Tower
+- [ ] 🎥 The Joker · until you finish The Big Payback
+- [ ] 🎥 Circe · until you finish Blood Triumphant
+
+**Quick ones**  
+Any character you already have will do.
+
+- [ ] 🎥 Get knocked out in Gotham, or anywhere as a villain, then get back up
+- [ ] 🎥 Block, break a block and lunge
+- [ ] 🎥 Every combo of your weapon
+- [ ] 🎥 Open vendors and scroll through the stock
+- [ ] 🎥 Bank and mail
+- [ ] 🎥 Walk around inside your base
+
+**Your power**  
+Cast every ability a few times on an enemy or a sparring target, in both roles.
+
+- [ ] 🎥 Ice · we have five abilities
+- [ ] 🎥 Rage · combos and real numbers
+- [ ] 🎥 Gadgets
+- [ ] 🎥 Mental
+- [ ] 🎥 Nature
+- [ ] 🎥 Sorcery
+
+**The missions after that, up to level 12**  
+Keep going, or use a character that's already there. The mentor doesn't matter anymore. Play every mission of one boss.
+
+Heroes:
+
+- [ ] 🎥 Bane · level 6 to 8
+- [ ] 🎥 Brainiac and the HIVE · level 6 to 9
+- [ ] 🎥 Giganta · level 10 to 12
+
+Villains:
+
+- [ ] 🎥 Bane · level 6 to 8
+- [ ] 🎥 The HIVE · level 9 to 11
+- [ ] 🎥 Giganta · level 10 to 12
+
+**Alerts and raids**  
+Queue up on a character that's high enough. One run each is plenty.
+
+- [ ] 🎥 Area 51
+- [ ] 🎥 Gorilla Island
+- [ ] 🎥 HIVE Moon Base
+- [ ] 🎥 Bludhaven
+- [ ] 🎥 Smallville
+- [ ] 🎥 The Batcave
+
+## Story
+
+Every mission from level 1 to 30. In these lists, anything without a mark still needs a recording.
+
+### Pick a mentor
 
 These only show up for one mentor, so we need all six.
 
@@ -31,9 +153,9 @@ Gorilla Grodd in Little Bohemia
 - [x] Gorilla Warfare
 - [x] He Wants a Devolution
 - [x] The Hunt for Grodd
-- [x] No More Monkey Business
-- [x] Boardwalk Assault
-- [x] Communication Breakdown
+- [ ] 🟡 No More Monkey Business · starts after Grodd, not played further yet
+- [ ] 🟡 Boardwalk Assault · you can accept it from Harlin
+- [ ] 🟡 Communication Breakdown · built, not played yet
 **Level 15 · Legacy of Krypton**  
 Metallo and Lex Luthor at S.T.A.R. Labs
 
@@ -173,7 +295,7 @@ Wonder Woman in the Shadowlands
 
 - [ ] In Limbo
 
-## Story: every hero
+### Story: every hero
 
 The same for all three hero mentors, so one good recording covers everyone.
 
@@ -193,7 +315,7 @@ Brainiac, and Queen Bee and the HIVE
 - [ ] Attack Brainiac!
 - [ ] Bee Aggressive
 - [ ] The Sting
-- [x] That Stings!
+- [ ] 🟡 That Stings! · built, not played yet
 **Level 10 to 12 · Hearts of Darkness**  
 Giganta and Wonder Girl
 
@@ -309,7 +431,7 @@ Brother Eye and the OMACs
 - [ ] Secure Area 51
 - [ ] The Bee in the Moon
 
-## Story: every villain
+### Story: every villain
 
 **Level 6 to 8 · Gotham's Gang War**  
 Bane
@@ -325,7 +447,7 @@ Bane
 **Level 9 to 11 · Beginning of the End**  
 The HIVE
 
-- [x] Pest Control
+- [ ] 🟡 Pest Control · built, not played yet
 - [ ] Buzz Kill
 - [ ] Stirring the HIVE
 - [ ] HIVE Busting
@@ -463,66 +585,294 @@ Brother Eye and the OMACs
 
 ## Powers
 
-One power at a time, starting with **Fire**. For each ability we need it cast a few times on an enemy, in both damage and support role. The sparring targets in your base work great.
+Everything you can pick in the creator. For a new power we need each ability cast a few times on an enemy, in both roles. The sparring targets in your base are perfect for that.
 
-### Fire
-
-A tick here means it casts on the server.
+**Fire**  
+All 26 are in with real numbers. A tick means we've cast it and it's right.
 
 - [x] Enflame
-- [ ] Fireball
+- [ ] 🟡 Fireball
 - [x] Flashpoint
-- [ ] Backdraft
-- [ ] Meteor Strike
-- [ ] Burnout
-- [ ] Volcanic Calamity
-- [ ] Flame Cascade
-- [ ] Reignition
-- [ ] Fireball Barrage
-- [ ] Eternal Flame
-- [ ] Absorb Heat
-- [ ] Fireburst
+- [ ] 🟡 Backdraft
+- [ ] 🟡 Meteor Strike
+- [ ] 🟡 Burnout
+- [ ] 🟡 Volcanic Calamity
+- [ ] 🟡 Flame Cascade
+- [ ] 🟡 Reignition
+- [ ] 🟡 Fireball Barrage
+- [ ] 🟡 Eternal Flame
+- [ ] 🟡 Absorb Heat
+- [ ] 🟡 Fireburst
 - [x] Detonate
-- [ ] Wildfire
-- [ ] Mass Detonation
-- [ ] Immolation
-- [ ] Fiery Weapon
-- [ ] Inferno
-- [ ] Snuff Out
-- [ ] Burning Determination
-- [ ] Stoke Flames
-- [ ] Spontaneous Combustion
-- [ ] Meteor
-- [ ] Overheat
-- [ ] Engulf
+- [ ] 🟡 Wildfire
+- [ ] 🟡 Mass Detonation
+- [ ] 🟡 Immolation
+- [ ] 🟡 Fiery Weapon
+- [ ] 🟡 Inferno
+- [ ] 🟡 Snuff Out
+- [ ] 🟡 Burning Determination
+- [ ] 🟡 Stoke Flames
+- [ ] 🟡 Spontaneous Combustion
+- [ ] 🟡 Meteor
+- [ ] 🟡 Overheat
+- [ ] 🟡 Engulf
 
-### After Fire
+**Ice**  
+Five so far
 
-- [ ] Ice (5 abilities cast so far)
-- [ ] Gadgets
-- [ ] Mental
-- [ ] Nature
-- [ ] Sorcery
-- [ ] Rage (24 cast, but numbers, combos and tank role need work)
-- [ ] Atomic, Celestial, Earth, Electricity, Light, Munitions, Quantum, Water
+- [x] Snowball
+- [x] Reflection
+- [x] Frost Slam
+- [x] Resonating Gale
+- [x] Ice Boulder Strike
+- [ ] 🎥 All the other Ice abilities
 
-## Open world
+**Rage**  
+24 abilities cast
 
-- [ ] Every Metropolis neighborhood, on foot or in the air
-- [ ] Every Gotham neighborhood
-- [ ] The Watchtower (we have part of it)
-- [ ] The Hall of Doom
-- [ ] Safehouses and nightclubs, both sides
-- [ ] Vendors: open every one and scroll through the stock
-- [ ] Bounties
-- [ ] Races and investigations
-- [ ] Getting knocked out and respawning
-- [ ] Opening loot, equipping gear, styles and R&D
+- [ ] 🟡 Abilities · they cast, but the numbers are ours
+- [ ] 🎥 Combos and real numbers
+- [ ] 🎥 Tank role
 
-## Endgame
+**Other free powers**  
+You can pick them, but nothing casts yet
 
-- [ ] Alerts: Area 51, Gorilla Island, HIVE Moon Base, Oolong Island, Bludhaven, Smallville, Stryker's Island, Arkham Asylum, Ace Chemicals
-- [ ] Duos and solos
-- [ ] Raids, starting with the Batcave and Kahndaq
-- [ ] Arena and Legends PvP
-- [ ] Episodes, oldest first
+- [ ] 🎥 Gadgets
+- [ ] 🎥 Mental
+- [ ] 🎥 Nature
+- [ ] 🎥 Sorcery
+
+**Powers you unlock**  
+Free here, but nothing casts yet
+
+- [ ] 🎥 Atomic
+- [ ] 🎥 Celestial
+- [ ] 🎥 Earth
+- [ ] 🎥 Electricity
+- [ ] 🎥 Light
+- [ ] 🎥 Munitions
+- [ ] 🎥 Quantum
+- [ ] 🎥 Water
+
+## Combat
+
+How fighting works, whatever power you have.
+
+**Moving**  
+The four movement modes
+
+- [x] Flight
+- [x] Super Speed
+- [x] Acrobatics
+- [x] Skimming
+- [ ] 🎥 The abilities each movement mode comes with
+
+**Weapons**  
+All 11 are in the creator
+
+- [x] Pick any weapon
+- [ ] 🟡 Attacks · some weapons don't hit everywhere yet
+- [ ] 🎥 Combos, with every weapon
+- [ ] 🎥 Block, block breaker and lunge
+- [ ] 🎥 Weapon mastery
+
+**Fights**  
+What enemies do, and what happens to you
+
+- [x] Enemies fight back
+- [x] Health and power for every level
+- [x] Getting XP and leveling up
+- [ ] 🟡 Squads come back after a while
+- [ ] 🟡 Supercharge
+- [ ] 🟡 Getting knocked out and back up · Metropolis and the missions up to Grodd
+- [ ] 🎥 Tank, healer and controller roles
+- [ ] Stuns, knockdowns and pulls
+
+## Your character
+
+Everything behind the main menu.
+
+**Creator**  
+Make a hero or villain
+
+- [x] Looks, power, weapon, movement and mentor
+- [x] The classic creator with every power unlocked
+- [x] 999 character slots
+
+**Menus**  
+Every row of the main menu opens
+
+- [x] Inventory
+- [x] Journal
+- [x] Options
+- [ ] 🟡 Map · fine in the police station, Metropolis needs a check
+- [ ] 🟡 Style · shows your hero, no styles yet
+- [ ] 🟡 Traits · Fire and Ice only
+- [ ] 🟡 On Duty · the list is there, you can't queue
+- [ ] 🟡 Deeds · the list opens
+- [ ] 🟡 Summons · opens, no allies yet
+- [ ] Events
+- [ ] League
+- [ ] Marketplace
+
+**Growing**  
+What you earn on the way to 30 and after
+
+- [ ] 🟡 Skill points · counted, but they don't do anything
+- [ ] 🎥 Feats
+- [ ] 🎥 Combat Rating
+- [ ] 🎥 Artifacts, augments and allies
+
+**Gear and style**  
+Getting it, wearing it, fixing it up
+
+- [ ] 🟡 Loot from enemies and boxes · mission reward boxes open
+- [ ] Equipping gear
+- [ ] Styles and colors
+- [ ] 🎥 Vendors · open every one and scroll through the stock
+- [ ] 🎥 R&D: salvage, plans and mods
+- [ ] 🎥 Bank and mail
+- [ ] 🎥 Your base, inside
+
+## World
+
+The places, and what there is to do in them.
+
+**Metropolis**  
+About 2,500 people and things are in place
+
+- [x] Walk, run and fly around
+- [x] The Little Bohemia police station
+- [ ] 🟡 People and enemies · alive around the Grodd missions
+- [ ] 🎥 Every other neighborhood
+
+**Gotham**  
+Not in yet
+
+- [ ] 🎥 Every neighborhood
+
+**Hubs**  
+Where everybody meets
+
+- [ ] 🎥 The Watchtower · we have part of it
+- [ ] 🎥 The Hall of Doom
+- [ ] 🎥 Safehouses and nightclubs
+
+**Getting around**  
+Doors, teleporters and rides
+
+- [x] Doors between the station, Metropolis and Grodd's Lab
+- [x] You log in where you logged off
+- [ ] 🎥 Teleporters and warping to friends
+
+**Things to do**  
+Between missions
+
+- [ ] 🟡 Side missions · the first two from Superman's story
+- [ ] 🎥 Bounties
+- [ ] 🎥 Races
+- [ ] 🎥 Investigations, briefings and collections
+
+## Group play
+
+Everything you need other people for.
+
+**Playing together**  
+One player at a time today
+
+- [ ] Two players in one world
+- [ ] Chat
+- [ ] Groups
+- [ ] Friends and leagues
+- [ ] Trading
+
+**On Duty**  
+Missions you queue for
+
+- [ ] Queueing
+- [ ] 🎥 Solos and duos
+- [ ] 🎥 Area 51
+- [ ] 🎥 Gorilla Island
+- [ ] 🎥 HIVE Moon Base
+- [ ] 🎥 Oolong Island
+- [ ] 🎥 Bludhaven
+- [ ] 🎥 Smallville
+- [ ] 🎥 Stryker's Island
+- [ ] 🎥 Arkham Asylum
+- [ ] 🎥 Ace Chemicals
+
+**Raids**  
+Eight players
+
+- [ ] 🎥 The Batcave
+- [ ] 🎥 Kahndaq
+- [ ] 🎥 Every raid after those
+
+**PvP**  
+Heroes against villains
+
+- [ ] 🎥 Arenas
+- [ ] 🎥 Legends
+- [ ] 🎥 Open world PvP
+
+## Episodes
+
+What came after launch, oldest first.
+
+**The first ones**  
+2011 to 2015
+
+- [ ] 🎥 Fight for the Light
+- [ ] 🎥 Lightning Strikes
+- [ ] 🎥 The Battle for Earth
+- [ ] 🎥 The Last Laugh
+- [ ] 🎥 Hand of Fate
+- [ ] 🎥 Home Turf
+- [ ] 🎥 Origin Crisis
+- [ ] 🎥 Sons of Trigon
+- [ ] 🎥 War of the Light
+- [ ] 🎥 Amazon Fury
+- [ ] 🎥 Halls of Power
+
+**Everything after that**  
+Up to today
+
+- [ ] 🎥 Any later episode, open world or instance
+
+**Seasonal events**  
+You can only record these while they're on
+
+- [ ] 🎥 Winter
+- [ ] 🎥 Valentine's
+- [ ] 🎥 Spring
+- [ ] 🎥 Summer
+- [ ] 🎥 Halloween
+
+## Server and app
+
+What all of it runs on.
+
+**The server**  
+Runs on your own PC
+
+- [x] Starts with Play, no login or subscription
+- [x] Saves your characters, their place and their missions
+- [x] Works with the October and December patches
+- [ ] 🟡 Friends at home can join · one player at a time
+- [x] Written in Rust: one small program, nothing else to install
+
+**In the game**  
+What our layer adds
+
+- [x] PlayStation and Xbox controllers
+- [x] Console button prompts
+- [x] Dev menu on F9, and a way back to normal
+
+**The app**  
+Launcher and recorder
+
+- [x] Record the official game
+- [x] Wipe names, chat and logins from a recording
+- [x] Updates itself
+- [x] Linux
+- [ ] 🟡 Windows · needs more testing on real PCs

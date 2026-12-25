@@ -30,8 +30,7 @@ pub fn state() -> Option<XINPUT_GAMEPAD> {
             });
         }
     });
-    let s = (*NOW.lock().ok()?)?;
-    Some(XINPUT_GAMEPAD { wButtons: s.buttons, bLeftTrigger: s.triggers[0], bRightTrigger: s.triggers[1], sThumbLX: s.left[0], sThumbLY: s.left[1], sThumbRX: s.right[0], sThumbRY: s.right[1] })
+    (*NOW.lock().ok()?).map(crate::pad::gamepad)
 }
 
 fn on_wine() -> bool {

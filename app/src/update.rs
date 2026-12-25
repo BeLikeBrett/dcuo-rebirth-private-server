@@ -68,7 +68,7 @@ fn newest(json: &[u8], current: &str) -> io::Result<Option<Release>> {
 }
 
 #[allow(deprecated)] // ring builds everywhere without extra tools
-fn agent() -> ureq::Agent {
+pub fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .https_only(true)
         .tls_config(ureq::tls::TlsConfig::builder().unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider())).build())
@@ -163,10 +163,15 @@ fn unpack(file: &Path, to: &Path) -> io::Result<()> {
             entry.unpack(prepare(&name, &at)?)?;
         }
     }
-    if root.join(PROGRAM).is_file() && root.join("server/serve.py").is_file() {
+    if whole(&root) {
         return Ok(());
     }
     Err(io::Error::other("The download is missing files."))
+}
+
+/// Whether a folder has the program and the server with its world.
+fn whole(folder: &Path) -> bool {
+    folder.join(PROGRAM).is_file() && folder.join("server/world").is_dir()
 }
 
 fn names(folder: &Path) -> io::Result<Vec<String>> {
@@ -175,7 +180,8 @@ fn names(folder: &Path) -> io::Result<Vec<String>> {
 
 /// Windows refuses for a moment while something still reads the file, such as a virus scanner.
 fn rename(from: &Path, to: &Path) -> io::Result<()> {
-    for _ in 0..if cfg!(windows) { 20 } else { 0 } {
+    let tries = if cfg!(windows) { 20 } else { 0 };
+    for _ in 0..tries {
         match fs::rename(from, to) {
             Err(e) if e.kind() == io::ErrorKind::PermissionDenied => thread::sleep(Duration::from_millis(150)),
             done => return done,
@@ -193,7 +199,7 @@ impl Install {
     fn here() -> Option<Self> {
         let program = env::current_exe().ok()?;
         let folder = program.parent()?;
-        (program.file_name()? == PROGRAM && folder.join("server/serve.py").is_file() && folder.join("python").is_dir()).then(|| Self(folder.to_owned()))
+        (program.file_name()? == PROGRAM && whole(folder)).then(|| Self(folder.to_owned()))
     }
 
     fn update(&self, name: &str) -> PathBuf {
@@ -259,6 +265,11 @@ impl Install {
         }
         if swapped {
             fs::remove_file(self.update("names"))?;
+            // Up to 0.2.1 the server was a Python program with its own Python beside it. Nothing uses that any more.
+            let python = self.0.join("python");
+            if python.join("bin/python3").exists() || python.join("python.exe").is_file() {
+                let _ = fs::remove_dir_all(python);
+            }
         }
         // On Windows the old program can't be deleted until it has closed.
         for _ in 0..40 {
@@ -278,9 +289,7 @@ fn changed(folder: &Path) -> bool {
             let entry = entry?;
             let name = format!("{name}/{}", entry.file_name().to_string_lossy());
             if entry.file_type()?.is_dir() {
-                if !name.ends_with("/__pycache__") {
-                    walk(&entry.path(), &name, out)?;
-                }
+                walk(&entry.path(), &name, out)?;
             } else {
                 out.push((name, entry.path()));
             }
@@ -361,14 +370,14 @@ impl Updater {
         self.background(ctx, || check().ok().flatten().map(Event::Found));
     }
 
-    /// The text of the button, and whether it can be pressed.
-    pub fn button(&self) -> Option<(String, bool)> {
+    /// What its button says, what pressing it does, and whether it can be pressed. Nothing when this is the newest version.
+    pub fn button(&self) -> Option<(String, String, bool)> {
         Some(match &self.phase {
             Phase::Quiet => return None,
-            Phase::Available(r) => (format!("Update to {}", r.tag), true),
-            Phase::Fetching(r, got) => (format!("Downloading {}%", (got.load(Relaxed) * 100 / r.size.max(1)).min(100)), false),
-            Phase::Ready(r) => (format!("Install {}", r.tag), true),
-            Phase::Swapping(r) | Phase::Starting(r, ..) => (format!("Starting {}", r.tag), false),
+            Phase::Available(r) => ("Update".into(), format!("{} is out. You're on {VERSION}.", r.tag), true),
+            Phase::Fetching(r, got) => (format!("{}%", (got.load(Relaxed) * 100 / r.size.max(1)).min(100)), format!("Downloading {}", r.tag), false),
+            Phase::Ready(r) => ("Install".into(), format!("{} is ready. The launcher restarts.", r.tag), true),
+            Phase::Swapping(r) | Phase::Starting(r, ..) => ("Restarting".into(), format!("Starting {}", r.tag), false),
         })
     }
 
@@ -592,13 +601,13 @@ mod tests {
     fn unpacks_a_folder_and_nothing_outside_it() {
         let f = Folder::new("tar");
         let (file, to) = (f.0.join("a.tar.gz"), f.0.join("in/new"));
-        let good = [("top/dcuo-rebirth", Ok("new")), ("top/server/serve.py", Ok("s")), ("top/python/bin/python3.13", Ok("p")), ("top/python/bin/python3", Err("python3.13"))];
+        let good = [("top/dcuo-rebirth", Ok("new")), ("top/server/world/zones.json", Ok("s")), ("top/licenses/a.txt", Ok("p")), ("top/licenses/b.txt", Err("a.txt"))];
         tarball(&file, &good);
         unpack(&file, &to).unwrap();
-        assert_eq!((read(&to.join("dcuo-rebirth")), read(&to.join("python/bin/python3"))), ("new".into(), "p".into()));
+        assert_eq!((read(&to.join("dcuo-rebirth")), read(&to.join("licenses/b.txt"))), ("new".into(), "p".into()));
         use std::os::unix::fs::PermissionsExt;
         assert_eq!(fs::metadata(to.join("dcuo-rebirth")).unwrap().permissions().mode() & 0o111, 0o111);
-        for bad in [&[("top/../../out", Ok("x"))][..], &[("top/l", Err("../.."))], &[("top/a/l", Err("..")), ("top/a/l/out", Ok("x"))], &[("top/server/serve.py", Ok("x"))]] {
+        for bad in [&[("top/../../out", Ok("x"))][..], &[("top/l", Err("../.."))], &[("top/a/l", Err("..")), ("top/a/l/out", Ok("x"))], &[("top/server/world/zones.json", Ok("x"))]] {
             fs::remove_dir_all(&to).unwrap();
             tarball(&file, bad);
             assert!(unpack(&file, &to).is_err(), "{bad:?}");
@@ -619,11 +628,11 @@ mod tests {
             zip.finish().unwrap();
         };
         let program = format!("top/{PROGRAM}");
-        pack(&[&program, "top/server/serve.py"]);
+        pack(&[&program, "top/server/world/zones.json"]);
         unpack(&file, &to).unwrap();
-        assert_eq!(read(&to.join("server/serve.py")), "text");
+        assert_eq!(read(&to.join("server/world/zones.json")), "text");
         fs::remove_dir_all(&to).unwrap();
-        pack(&[&program, "top/server/serve.py", "top/../../out"]);
+        pack(&[&program, "top/server/world/zones.json", "top/../../out"]);
         assert!(unpack(&file, &to).is_err());
     }
 
@@ -631,15 +640,15 @@ mod tests {
     fn ready(name: &str) -> (Folder, Install) {
         let f = Folder::new(name);
         let install = Install(f.0.clone());
-        put(&f.0, &[(PROGRAM, "old"), ("server/serve.py", "old"), ("notes.txt", "mine")]);
-        fs::write(f.0.join(PACKED), format!("{} *server/serve.py\n", sha("old"))).unwrap();
+        put(&f.0, &[(PROGRAM, "old"), ("server/world/zones.json", "old"), ("notes.txt", "mine")]);
+        fs::write(f.0.join(PACKED), format!("{} *server/world/zones.json\n", sha("old"))).unwrap();
         install.begin().unwrap();
-        put(&install.update("new"), &[(PROGRAM, "new"), ("server/serve.py", "new"), ("ingame.dll", "new"), (PACKED, "x")]);
+        put(&install.update("new"), &[(PROGRAM, "new"), ("server/world/zones.json", "new"), ("ingame.dll", "new"), (PACKED, "x")]);
         (f, install)
     }
 
     fn state(f: &Folder) -> [String; 4] {
-        [PROGRAM, "server/serve.py", "ingame.dll", "notes.txt"].map(|n| read(&f.0.join(n)))
+        [PROGRAM, "server/world/zones.json", "ingame.dll", "notes.txt"].map(|n| read(&f.0.join(n)))
     }
 
     #[test]
@@ -651,9 +660,10 @@ mod tests {
         install.restore().unwrap();
         assert_eq!(state(&f), ["old", "old", "-", "mine"]);
         install.swap().unwrap();
+        put(&f.0, &[("python/bin/python3", "old"), ("python/lib/x", "old")]);
         assert_eq!(install.finish().unwrap(), None);
         assert_eq!(state(&f), ["new", "new", "new", "mine"]);
-        assert!(!f.0.join(".update").exists());
+        assert!(!f.0.join(".update").exists() && !f.0.join("python").exists(), "the old version's Python goes with it");
     }
 
     #[test]
@@ -675,10 +685,10 @@ mod tests {
     #[test]
     fn a_modded_server_is_kept() {
         let (f, install) = ready("mod");
-        put(&f.0, &[("server/serve.py", "my mod"), ("my-server/x", "earlier")]);
+        put(&f.0, &[("server/world/zones.json", "my mod"), ("my-server/x", "earlier")]);
         install.swap().unwrap();
         assert_eq!(install.finish().unwrap().as_deref(), Some("my-server-2"));
-        assert_eq!((read(&f.0.join("my-server-2/serve.py")), read(&f.0.join("server/serve.py"))), ("my mod".into(), "new".into()));
+        assert_eq!((read(&f.0.join("my-server-2/world/zones.json")), read(&f.0.join("server/world/zones.json"))), ("my mod".into(), "new".into()));
     }
 
     #[test]
@@ -689,7 +699,7 @@ mod tests {
         updater.events.0.send(Event::Fetched(Ok(()))).unwrap();
         assert!(matches!(updater.step(&Context::default(), true), Some(Outcome::Say(_))));
         assert!(matches!(updater.press(&Context::default(), true), Some(Outcome::Say(_))));
-        assert_eq!(updater.button(), Some(("Install v9.0.0".into(), true)));
+        assert!(updater.button().is_some_and(|(name, _, on)| name == "Install" && on));
         assert_eq!(state(&f), ["old", "old", "-", "mine"]);
     }
 }

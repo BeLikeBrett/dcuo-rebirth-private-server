@@ -1,0 +1,144 @@
+{
+ "about": "tools/research/make_doors.py",
+ "doors": {
+  "PLAYROOMS/MPYR0107/MPYR0107": [
+   {
+    "id": 55172,
+    "to": "METROPOLIS/MMET101/MMET101",
+    "needs": null,
+    "at": [
+     -2.62,
+     0.04,
+     -0.21
+    ],
+    "radius": 3.0,
+    "before": "002d0000d784",
+    "after": "c027ad6d3d23cc8ebe570ac440400000130000120210456e746572204d6574726f706f6c6973000001121a4d6574726f706f6c697300",
+    "evidence": "live-shipexit-20261013b"
+   }
+  ],
+  "METROPOLIS/MMET101/MMET101": [
+   {
+    "id": 96958,
+    "to": "PLAYROOMS/MPYR0107/MPYR0107",
+    "needs": null,
+    "at": [
+     -1728.22,
+     -434.8,
+     0.36
+    ],
+    "radius": 4.0,
+    "before": "002d00017abe",
+    "after": "c4d8070ac3d9670a3eb8520d408000001100001202274c6974746c6520426f68656d6961204d50442053746174696f6e20284d6574726f706f6c69732900000112021a4c6974746c6520426f68656d6961204d50442053746174696f6e00",
+    "evidence": "live-steam-20261016-0215"
+   },
+   {
+    "id": 89319,
+    "to": "PLAYROOMS/MPYR0208/MPYR0208",
+    "needs": 90859,
+    "at": [
+     -2327.33,
+     -171.03,
+     0.48
+    ],
+    "radius": 3.0,
+    "before": "002d00015ce7",
+    "after": "c5117548c32b07ae3ef7778e40400000160000120219456e74657220476f72696c6c612047726f64642773204c6162000001120213476f72696c6c612047726f64642773204c616200",
+    "evidence": "live-steam-20261016-0232"
+   }
+  ],
+  "PLAYROOMS/MPYR0208/MPYR0208": [
+   {
+    "id": 89331,
+    "to": "METROPOLIS/MMET101/MMET101",
+    "needs": null,
+    "at": [
+     360.25,
+     -69.85,
+     20.65
+    ],
+    "radius": 4.0,
+    "before": "002d00015cf3",
+    "after": "43b41f8fc28bb4b241a53333408000001600001202184578697420476f72696c6c612047726f64642773204c6162000001121a4d6574726f706f6c697300",
+    "evidence": "live-steam-20261016-0232"
+   }
+  ]
+ },
+ "arrivals": [
+  {
+   "from": "PLAYROOMS/MPYR0334/MPYR0334",
+   "to": "PLAYROOMS/MPYR0107/MPYR0107",
+   "at": [
+    114.16,
+    1.0,
+    3.15
+   ],
+   "facing": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "evidence": "live-shipexit-20261013b"
+  },
+  {
+   "from": "PLAYROOMS/MPYR0107/MPYR0107",
+   "to": "METROPOLIS/MMET101/MMET101",
+   "at": [
+    -1728.09,
+    -437.07,
+    0.36
+   ],
+   "facing": [
+    -0.225,
+    -0.974,
+    0.0
+   ],
+   "evidence": "live-steam-20261016-0215"
+  },
+  {
+   "from": "METROPOLIS/MMET101/MMET101",
+   "to": "PLAYROOMS/MPYR0107/MPYR0107",
+   "at": [
+    -4.11,
+    -0.21,
+    -0.31
+   ],
+   "facing": [
+    1.0,
+    0.02,
+    0.0
+   ],
+   "evidence": "live-steam-20261016-0215, turned around"
+  },
+  {
+   "from": "METROPOLIS/MMET101/MMET101",
+   "to": "PLAYROOMS/MPYR0208/MPYR0208",
+   "at": [
+    351.8,
+    -76.32,
+    20.2
+   ],
+   "facing": [
+    -0.858,
+    -0.514,
+    0.0
+   ],
+   "evidence": "live-steam-20261016-0232"
+  },
+  {
+   "from": "PLAYROOMS/MPYR0208/MPYR0208",
+   "to": "METROPOLIS/MMET101/MMET101",
+   "at": [
+    -2327.15,
+    -174.8,
+    1.76
+   ],
+   "facing": [
+    -0.021,
+    -1.0,
+    0.0
+   ],
+   "evidence": "live-steam-20261016-0232"
+  }
+ ]
+}

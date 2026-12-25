@@ -11,6 +11,31 @@ pub struct Server {
     pub last_port: u16,
 }
 
+/// The buttons the game shows for a controller.
+#[derive(Clone, Copy, Default, Serialize, Deserialize, PartialEq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Prompts {
+    /// Those of the controller in use.
+    #[default]
+    Automatic,
+    Ps5,
+    Ps4,
+    Xbox,
+    Keyboard,
+}
+
+impl Prompts {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Ps5 => "ps5",
+            Self::Ps4 => "ps4",
+            Self::Xbox => "xbox",
+            Self::Keyboard => "keyboard",
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -24,7 +49,18 @@ pub struct Settings {
     pub full_screen: bool,
     pub maximized: bool,
     /// The window as it was last time.
+    #[serde(rename = "window")]
     pub size: [f32; 2],
+    pub prompts: Prompts,
+    /// The game starts in full screen, on a display of its own where that is possible.
+    pub own_screen: bool,
+    /// The Proton version the player picked, by the name of its folder. Linux only, like the next two.
+    pub proton: Option<String>,
+    pub wayland: bool,
+    /// Launch options as in Steam (see proton::Flags).
+    pub flags: String,
+    /// The lights behind the logo move.
+    pub motion: bool,
     /// Ask GitHub for a newer version when the app opens.
     pub updates: bool,
 }
@@ -39,7 +75,13 @@ impl Default for Settings {
             lan: false,
             full_screen: false,
             maximized: false,
-            size: [1000.0, 660.0],
+            size: crate::SIZE,
+            prompts: Prompts::Automatic,
+            own_screen: true,
+            proton: None,
+            wayland: false,
+            flags: String::new(),
+            motion: true,
             updates: true,
         }
     }

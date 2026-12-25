@@ -39,19 +39,16 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libudev-dev
       - run: rustup toolchain install stable --profile minimal
       - run: cargo test --release --locked --workspace --exclude ingame
-      - run: cargo build --release --locked -p dcuo-rebirth
+      - run: cargo build --release --locked -p dcuo-rebirth -p recorder
       - name: Record real traffic with the Windows packet monitor
         if: matrix.name == 'windows'
         shell: pwsh
         run: ./app/tests/windows-capture.ps1
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: false
       - uses: actions/download-artifact@v4
         with:
           name: ingame
           path: ingame
-      - name: Collect the program, the in-game layer, the server and its Python
+      - name: Collect the program, the in-game layer and the server, and start the server once
         shell: bash
         env:
           INGAME: ingame/ingame.dll
@@ -60,6 +57,12 @@ jobs:
         with:
           name: dcuo-rebirth-${{ matrix.name }}
           path: out.tar
+      # The recorder by itself, for the one line in a terminal (record.sh, record.ps1).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dcuo-record-${{ matrix.name }}
+          path: target/release/dcuo-record${{ matrix.name == 'windows' && '.exe' || '' }}
+          if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -72,7 +75,7 @@ jobs:
           sparse-checkout: notes
       - uses: actions/download-artifact@v4
         with:
-          pattern: dcuo-rebirth-*
+          pattern: dcuo-re*
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,4 +83,7 @@ jobs:
           for os in linux windows; do tar xf dcuo-rebirth-$os/out.tar && rm -r dcuo-rebirth-$os && mv out dcuo-rebirth-$os; done
           tar czf dcuo-rebirth-linux.tar.gz dcuo-rebirth-linux
           zip -qr dcuo-rebirth-windows.zip dcuo-rebirth-windows
-          gh release create "$GITHUB_REF_NAME" dcuo-rebirth-linux.tar.gz dcuo-rebirth-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes/$GITHUB_REF_NAME.md
+          mv dcuo-record-linux/dcuo-record recorder-linux && mv dcuo-record-windows/dcuo-record.exe dcuo-record-windows.exe
+          rm -r dcuo-record-linux dcuo-record-windows && mv recorder-linux dcuo-record-linux
+          for name in dcuo-record-linux dcuo-record-windows.exe; do sha256sum $name > $name.sha256; done
+          gh release create "$GITHUB_REF_NAME" dcuo-rebirth-linux.tar.gz dcuo-rebirth-windows.zip dcuo-record-linux dcuo-record-linux.sha256 dcuo-record-windows.exe dcuo-record-windows.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes/$GITHUB_REF_NAME.md

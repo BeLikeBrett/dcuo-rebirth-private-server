@@ -1,0 +1,23 @@
+[package]
+name = "recorder"
+description = "Records the official game and wipes everything private from the recording"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dcuo-record"
+path = "src/main.rs"
+
+[dependencies]
+dcuo-net = { path = "../dcuo-net" }
+crossterm = { version = "0.29", default-features = false, features = ["events", "windows"] }
+flate2 = "1"
+regex = "1"
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

@@ -237,6 +237,18 @@ impl Menu {
         let bottom = ui.max_rect().bottom();
         match &state {
             Some(state) if connected => {
+                // The server keeps the character as it was before the first change here, so there is always a way back.
+                if state["testing"].as_bool().unwrap_or(false) {
+                    ui.horizontal(|ui| {
+                        let width = ui.available_width() - 150.0;
+                        ui.allocate_ui(vec2(width, 30.0), |ui| ui.label(egui::RichText::new("You changed this character. Your real one is saved.").size(12.5).color(AMBER)));
+                        if small_button(ui, "Back to Normal", ui.available_width(), true, PICKED) {
+                            self.level = 0;
+                            self.run(json!({"do": "normal"}), true);
+                        }
+                    });
+                    ui.add_space(4.0);
+                }
                 let height = bottom - ui.cursor().top() - 44.0;
                 ScrollArea::vertical().id_salt(self.tab).max_height(height).auto_shrink(false).show(ui, |ui| match self.tab {
                     0 => self.go_to(ui, state),
@@ -251,7 +263,11 @@ impl Menu {
                 ui.label("Waiting for the server. The menu works once your character is in the world.");
             }
         }
-        ui.painter().text(pos2(ui.max_rect().left(), bottom - 8.0), Align2::LEFT_CENTER, "F9 or L3 + R3 closes this. LB / RB switches tabs.", egui::FontId::proportional(12.0), MUTED);
+        let hint = match crate::pad::kind() {
+            Some(crate::prompts::Kind::Ps4 | crate::prompts::Kind::Ps5) => "F9 or L3 + R3 closes this. L1 / R1 switches tabs.",
+            _ => "F9 or both sticks pressed closes this. LB / RB switches tabs.",
+        };
+        ui.painter().text(pos2(ui.max_rect().left(), bottom - 8.0), Align2::LEFT_CENTER, hint, egui::FontId::proportional(12.0), MUTED);
     }
 
     fn go_to(&mut self, ui: &mut Ui, state: &Value) {

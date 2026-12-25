@@ -1,0 +1,18 @@
+[package]
+name = "world"
+description = "Turns recordings of the game into the world the DCUO Rebirth server runs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dcuo-world"
+path = "src/main.rs"
+
+[dependencies]
+server = { path = "../server" }
+dcuo-net = { path = "../dcuo-net" }
+flate2 = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

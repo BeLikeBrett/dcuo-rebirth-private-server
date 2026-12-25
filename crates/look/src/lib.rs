@@ -1,5 +1,6 @@
 //! The look of DC Universe Online's own windows, redrawn: blue glass with cut corners, steel title bars,
 //! teal list buttons and squared lettering. Nothing here is the game's artwork.
+pub mod feed;
 pub mod pad;
 pub mod sony;
 

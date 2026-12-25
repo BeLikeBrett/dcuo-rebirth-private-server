@@ -1,0 +1,110 @@
+[
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 7653078,
+  "who": "Oracle-Bot",
+  "say": "100e00e7{target}{player}1a0221455034315f4541524c595f47414d455f53414645484f5553455f47524545545f480217415544564f49434f3433325f4f5241434c45424f5450470000000141a8cccd1d454d4f544553504545434830311010616100000000000000",
+  "seconds": 1.41,
+  "done": "100e00e6{target}{player}61419ec49c",
+  "evidence": "live-shipexit-20261013b 6411.9"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 139634,
+  "who": "The Flash",
+  "say": "100e00e7{target}{player}1502144c425f4845524f5f53414645484f5553455f30300211415544564f49434f3134305f464c41534800000002417829b41d454d4f544553504545434830311010616100000000000000",
+  "seconds": 1.37,
+  "done": "100e00e6{target}{player}6141641cac",
+  "evidence": "live-steam-20261016-0215 100.1"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 849226,
+  "who": "Officer Field",
+  "say": "100e00e7{target}{player}1502134c425f485f57414e5445445f44454641554c540212415544564f4e4f4e3130335f504f4c4943450000000240c522cf1e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": "100e00e6{target}{player}61409d0625",
+  "evidence": "live-steam-20261016-0215 114.4"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 450428,
+  "who": "Infiltrator Gonzales",
+  "say": "100e00e7{target}{player}1502104c425f484956455f5351345f494e54370215415544564f4e4f4e3134385f534349504f4c494345000000023fd3c05d1e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.37,
+  "done": "100e00e6{target}{player}613ecccccd",
+  "evidence": "live-steam-20261016-0215 147.7"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 434759,
+  "who": "Detective Thompson",
+  "say": "100e00e7{target}{player}1102134c42485f47454e5f4152544855525f312d31300215415544564f4e4f4e3130365f434956494c49414e320000000240bea4421e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": null,
+  "evidence": "live-steam-20261016-0215 165.3"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 918748,
+  "who": "Hawkman",
+  "say": "100e00e7{target}{player}151853554343455353310213415544564f49434f3135335f4841574b4d414e000000023fd7fc761e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": "100e00e6{target}{player}613ede353f",
+  "evidence": "live-steam-20261016-0215 188.3"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 923582,
+  "who": "Martian Manhunter",
+  "say": "100e00e7{target}{player}150213616c6572745f7265637275697465725f6c6f770214415544564f49434f3230355f4d41525449414e4d000000024090467e1e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.37,
+  "done": "100e00e6{target}{player}61405051ec",
+  "evidence": "live-steam-20261016-0215 194.2"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0107/MPYR0107",
+  "kind": 417716,
+  "who": "Protostar-SL Blakely",
+  "say": "100e00e7{target}{player}1514425553590213415544564f4e4f4e3131335f534c464f52434500000002401713e81e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.37,
+  "done": "100e00e6{target}{player}613f8d9168",
+  "evidence": "live-steam-20261016-0215 215.8"
+ },
+ {
+  "map": "METROPOLIS/MMET101/MMET101",
+  "kind": 362811,
+  "who": "Lieutenant Harlin",
+  "say": "100e00e7{target}{player}021a1e4c544841524c494e5f4752414e540213415544564f4e4f4e3131335f534c464f5243450000000240e5e54b1e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": null,
+  "evidence": "live-steam-20261016-0215 680.4"
+ },
+ {
+  "map": "METROPOLIS/MMET101/MMET101",
+  "kind": 363715,
+  "who": "Scout Tiken",
+  "say": "100e00e7{target}{player}021a02164c425f67726f6464315f504b335f73715f6772616e740213415544564f4e4f4e3131335f534c464f52434500000002418ebb991e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": null,
+  "evidence": "live-steam-20261016-0232 872.0"
+ },
+ {
+  "map": "PLAYROOMS/MPYR0208/MPYR0208",
+  "kind": 6662181,
+  "who": "Vend-Bot",
+  "say": "100e00e7{target}{player}11101000000004bf8000001a454d4f5445424f5730311010616100000000000000",
+  "seconds": 2.07,
+  "done": "100e00e6{target}{player}6100000000",
+  "evidence": "live-steam-20261016-0232 1089.1"
+ },
+ {
+  "map": "METROPOLIS/MMET101/MMET101",
+  "kind": 417961,
+  "who": "Corporal Holmes",
+  "say": "100e00e7{target}{player}021a1f48504b315f484956455f4772616e740213415544564f4e4f4e3131335f534c464f524345000000024144ca971e454d4f544554414c4b494e4730311010616100000000000000",
+  "seconds": 1.36,
+  "done": null,
+  "evidence": "live-steam-20261016-0232 1903.4"
+ }
+]

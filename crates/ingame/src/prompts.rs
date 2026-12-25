@@ -76,7 +76,7 @@ fn applies(name: &CStr) -> bool {
 
 /// The controller the player is using, none for mouse and keyboard.
 fn held() -> Option<Kind> {
-    GAMEPAD.load(Relaxed).then(pad::kind)
+    GAMEPAD.load(Relaxed).then(pad::kind).flatten()
 }
 
 /// Menus ask which controller there is, as a number.
@@ -86,7 +86,7 @@ static SET_NUMBER: AtomicUsize = AtomicUsize::new(0);
 unsafe extern "system" fn controller_type(answer: *mut c_void, number: f64) -> usize {
     let original: SetNumber = std::mem::transmute(SET_NUMBER.load(Relaxed));
     // Asked once, when a menu loads: a controller that is connected counts even if it isn't in use yet.
-    original(answer, match pad::connected().then(pad::kind) {
+    original(answer, match pad::connected().then(pad::kind).flatten() {
         Some(Kind::Ps4 | Kind::Ps5) => 0.0,
         Some(Kind::Xbox) => 2.0,
         None => number,
